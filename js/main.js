@@ -187,10 +187,21 @@
   $('aboutText').innerHTML = d.introduction.paragraphs.map(p => `<p>${p}</p>`).join('');
   $('focusList').innerHTML = d.expertiseAreas.map((a, i) => `
     <article class="focus-item" data-reveal style="--i:${i}">
+      ${ART[a.icon] ? `<div class="focus-art">${ART[a.icon]}</div>` : ''}
       <span class="focus-icon">${icon(a.icon, 18)}</span>
       <h3>${a.label}</h3>
       <p>${a.description}</p>
     </article>`).join('');
+  // the watch reads a heart rate that drifts a little
+  const bpm = document.querySelector('.art-bpm');
+  if (bpm && !reduce) {
+    let v = 72;
+    setInterval(() => {
+      if (document.hidden) return;
+      v = Math.max(66, Math.min(78, v + Math.round(Math.random() * 4 - 2)));
+      bpm.textContent = v;
+    }, 1400);
+  }
 
   // Timelines
   const link = (text, url) => url ? `<a href="${url}" ${ext}>${text}</a>` : text;

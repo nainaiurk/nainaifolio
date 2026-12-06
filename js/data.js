@@ -42,7 +42,7 @@ const portfolioData = {
     {
       icon: "activity",
       label: "TinyML & edge AI",
-      description: "Training and deploying small models on microcontrollers under tight memory and power budgets"
+      description: "Training and deploying small models on microcontrollers and wearables under tight memory and power budgets"
     }
   ],
   experience: [
