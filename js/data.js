@@ -811,6 +811,7 @@ const portfolioData = {
   contact: {
     email: "nainaiu.rakhaine@gmail.com",
     whatsapp: "nai2urk",
+    whatsappUrl: "https://wa.me/nai2urk",
     wechat: "wxid_57x0nku7hbpn22",
     linkedin: "https://www.linkedin.com/in/nainaiu-rakhaine/",
     location: "Denton, Texas"

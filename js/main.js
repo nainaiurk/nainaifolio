@@ -354,7 +354,7 @@
     { icon: 'linkedin', label: 'LinkedIn', value: '/in/nainaiu-rakhaine', url: c.linkedin },
     { icon: 'github', label: 'GitHub', value: '@nainaiurk', url: 'https://github.com/nainaiurk' },
     { icon: 'scholar', label: 'Google Scholar', value: 'Publications', url: h.socials.find(s => s.icon === 'scholar').url },
-    { icon: 'message', label: 'WhatsApp', value: c.whatsapp },
+    { icon: 'message', label: 'WhatsApp', value: c.whatsapp, url: c.whatsappUrl },
     { icon: 'message', label: 'WeChat', value: c.wechat },
     { icon: 'pin', label: 'Based in', value: c.location }
   ];
