@@ -50,6 +50,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Health Embedded AI Lab, University of North Texas",
       organizationLink: "https://www.unt.edu/",
+      logo: "assets/images/unt_logo.png",
       period: "Aug 2026 - Present",
       location: "Denton, Texas",
       highlights: [
@@ -115,7 +116,8 @@ const portfolioData = {
       duration: "Aug 2026 – Present",
       description: "Embedded systems and AI for digital health, focused on cardiovascular measurement",
       institutionUrl: "https://www.unt.edu/",
-      location: "Denton, Texas"
+      location: "Denton, Texas",
+      logo: "assets/images/unt_logo.png"
     },
     {
       degree: "B.Sc. Engineering in Electrical and Electronic Engineering",
