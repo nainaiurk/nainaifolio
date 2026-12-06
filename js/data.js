@@ -5,7 +5,7 @@ const portfolioData = {
     role: "Embedded systems engineer · PhD student at UNT",
     tagline: "Hardware · Firmware · On-device AI",
     headline: "Hardware, firmware and on-device AI, from schematic to working device",
-    summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers, across robotics, IoT and wearables. My current PhD research at the University of North Texas is in digital health.",
+    summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers, across robotics, IoT and wearables. I'm a PhD student in Computer Science and Engineering at the University of North Texas, researching digital health.",
     image: "assets/images/me.png",
     academicCvUrl: "https://drive.google.com/file/d/1ikAex_odO75MeP2dYGRD7N0IP76JqhAZ/view",
     tabularCvUrl: "https://drive.google.com/file/d/1SkMiEn_hiyiDJmSUfWdsd_bt1iRRneUO/view",
