@@ -122,7 +122,7 @@ const portfolioData = {
     {
       degree: "B.Sc. Engineering in Electrical and Electronic Engineering",
       institution: "Shahjalal University of Science and Technology",
-      duration: "2020 – 2024",
+      duration: "2020 – 2025",
       description: "Digital electronics, digital signal processing, VLSI, embedded systems, robotics",
       institutionUrl: "https://www.sust.edu/",
       location: "Sylhet, Bangladesh",
