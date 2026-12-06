@@ -17,7 +17,7 @@ const portfolioData = {
     terminal: [
       { cmd: "whoami", out: "Nainaiu Rakhaine, embedded systems engineer" },
       { cmd: "cat focus", out: "PCB design · firmware · RTOS · on-device AI" },
-      { cmd: "cat research", out: "cardiovascular measurement · digital health" },
+      { cmd: "cat research", out: "ECG · PPG · digital health" },
       { cmd: "./probe --bus spi0 --decode" }
     ],
   },
@@ -25,24 +25,33 @@ const portfolioData = {
     title: "About",
     paragraphs: [
       "I design PCBs, write firmware on bare metal, FreeRTOS and Zephyr, and fit machine learning onto microcontrollers. I've built control electronics for an autonomous electric vehicle and an underwater robot, written PCB and PCBA design guides for JLCPCB, and contribute to Zephyr RTOS.",
-      "I'm a PhD student in Computer Science and Engineering at the University of North Texas. My research is in digital health: embedded hardware and software with AI for cardiovascular measurement."
+      "I'm a PhD student in Computer Science and Engineering at the University of North Texas. My research is in digital health: ECG and PPG sensing with embedded hardware and on-device AI."
     ]
   },
-  expertiseAreas: [
+  highlights: [
+    {
+      icon: "activity",
+      label: "ECG and PPG research",
+      description: "PhD research at UNT on ECG and PPG sensing with embedded hardware and on-device AI",
+      href: "#experience"
+    },
+    {
+      icon: "github",
+      label: "MAX30003 ECG driver for Zephyr",
+      description: "Upstream Zephyr RTOS sensor driver for a single-lead ECG front end, in review",
+      href: "https://github.com/zephyrproject-rtos/zephyr/pull/126489"
+    },
     {
       icon: "cpu",
-      label: "Embedded systems & IoT",
-      description: "Custom boards around ESP32, STM32 and nRF52, with firmware, wireless links and reliable data logging"
+      label: "TinyML on ESP32-S3",
+      description: "Motor fault detection running on the microcontroller itself, my undergraduate thesis",
+      href: "#project/tinyml-motor-fault-detection"
     },
     {
       icon: "bot",
-      label: "Robotics",
-      description: "Control electronics and firmware for autonomous ground and underwater vehicles"
-    },
-    {
-      icon: "activity",
-      label: "TinyML & edge AI",
-      description: "Training and deploying small models on microcontrollers under tight memory and power budgets"
+      label: "AUV for SAUVC 2025",
+      description: "Control PCB and firmware for an 8-thruster underwater robot that represented Bangladesh",
+      href: "#project/auv-autonomous-underwater-vehicle"
     }
   ],
   experience: [
@@ -54,7 +63,7 @@ const portfolioData = {
       period: "Aug 2026 - Present",
       location: "Denton, Texas",
       highlights: [
-        "Embedded hardware and software with on-device AI for cardiovascular measurement in digital health research."
+        "Embedded hardware and software with on-device AI for ECG and PPG measurement in digital health research."
       ]
     },
     {
@@ -66,7 +75,7 @@ const portfolioData = {
       location: "Remote",
       highlights: [
         "Author detailed design guides spanning advanced PCB layout, PCBA, and SMT workflows.",
-        "Collaborate with engineer teams to validate reference designs prior to publication for engineering audiences."
+        "Worked with engineers to validate reference designs before publishing the guides."
       ]
     },
     {
@@ -114,7 +123,7 @@ const portfolioData = {
       degree: "Ph.D. in Computer Science and Engineering",
       institution: "University of North Texas",
       duration: "Aug 2026 – Present",
-      description: "Embedded systems and AI for digital health, focused on cardiovascular measurement",
+      description: "Embedded systems and AI for digital health, focused on ECG and PPG",
       institutionUrl: "https://www.unt.edu/",
       location: "Denton, Texas",
       logo: "assets/images/unt_logo.png"
@@ -131,9 +140,9 @@ const portfolioData = {
   ],
   openSource: [
     {
-      name: "Zephyr RTOS",
+      name: "MAX30003 ECG driver for Zephyr",
       role: "Driver author · in review",
-      description: "Upstream sensor driver for the MAX30003, a single-lead ECG analog front end, so Zephyr applications can read ECG data from it directly.",
+      description: "Upstream Zephyr RTOS sensor driver for the MAX30003, a single-lead ECG analog front end, so Zephyr applications can read ECG data from it directly.",
       url: "https://github.com/zephyrproject-rtos/zephyr/pull/126489",
       linkLabel: "Pull request #126489"
     },
@@ -250,10 +259,10 @@ const portfolioData = {
     },
     {
       title: "TinyML Motor Fault Detection",
-      subtitle: "On-device fault detection for induction motors, undergraduate thesis",
+      subtitle: "Motor fault detection on an ESP32-S3, undergraduate thesis",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/1eEfWUCyVWYl83sLXorKyXWMe5lDpqyGy",
-      description: "Developed a TinyML-based fault detection pipeline for induction motors, optimized for deployment on a low-power microcontroller. Focused on reliable sensing, feature extraction, and on-device inference under tight memory and latency constraints.",
+      description: "Developed a TinyML-based fault detection pipeline for induction motors, deployed on an ESP32-S3 microcontroller. Focused on reliable sensing, feature extraction, and on-device inference under tight memory and latency constraints.",
       achievements: [
         "End-to-end pipeline: data acquisition → preprocessing → model training → MCU deployment",
         "Designed for low-power, real-time inference on resource-constrained hardware",
@@ -383,7 +392,7 @@ const portfolioData = {
     },
     {
       title: "Interactive Display Board",
-      subtitle: "ESP32 and P10 LED matrix with MQTT and OTA updates",
+      subtitle: "ESP32 notice board with remote updates · 20+ produced, 10+ sold",
       remark: "In market",
       imageUrl: "https://lh3.googleusercontent.com/d/1LMHKhn9_kykl6dnVA2s4hDjtcp72xx6C",
       images: [

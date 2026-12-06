@@ -185,12 +185,15 @@
 
   // About
   $('aboutText').innerHTML = d.introduction.paragraphs.map(p => `<p>${p}</p>`).join('');
-  $('focusList').innerHTML = d.expertiseAreas.map((a, i) => `
-    <article class="focus-item" data-reveal style="--i:${i}">
+  $('focusList').innerHTML = d.highlights.map((a, i) => {
+    const out = a.href.startsWith('http');
+    return `
+    <a class="focus-item" href="${a.href}" ${out ? ext : ''} data-reveal style="--i:${i}">
       <span class="focus-icon">${icon(a.icon, 18)}</span>
       <h3>${a.label}</h3>
       <p>${a.description}</p>
-    </article>`).join('');
+    </a>`;
+  }).join('');
 
   // Timelines
   const link = (text, url) => url ? `<a href="${url}" ${ext}>${text}</a>` : text;
@@ -260,8 +263,12 @@
     </button>`).join('');
 
   const pm = $('projectModal');
-  function openProject(i) {
+  const slugOf = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const projectHash = i => '#project/' + slugOf(d.projects[i].title);
+  let closingFromHistory = false;
+  function openProject(i, push = true) {
     const p = d.projects[i];
+    if (push && location.hash !== projectHash(i)) history.pushState(null, '', projectHash(i));
     const imgs = [...new Set([p.imageUrl, ...(p.images || [])])];
     $('pmStatus').innerHTML = `<span class="status" data-status="${statusOf(p.remark)}"><span class="status-dot"></span>${p.remark}</span>`;
     $('pmTitle').textContent = p.title;
@@ -273,7 +280,7 @@
       $('pmThumbs').querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b === btn));
     };
     $('pmThumbs').innerHTML = imgs.length > 1 ? imgs.map((src, k) =>
-      `<button type="button" aria-label="Image ${k + 1}"><img src="${src}" alt="" loading="lazy"></button>`).join('') : '';
+      `<button type="button" aria-label="${p.title}, photo ${k + 1} of ${imgs.length}"><img src="${src}" alt="" loading="lazy"></button>`).join('') : '';
     $('pmThumbs').querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => setMain(imgs[k], b)));
     setMain(imgs[0], $('pmThumbs').querySelector('button'));
     $('pmImage').alt = p.title;
@@ -285,12 +292,29 @@
       links.push(`<a class="btn btn-secondary btn-sm" href="${u}" ${ext}>${icon('arrow-up-right', 16)}${label}</a>`);
     });
     $('pmLinks').innerHTML = links.join('');
-    pm.showModal();
+    if (!pm.open) pm.showModal();
   }
   $('projectList').addEventListener('click', e => {
     const b = e.target.closest('[data-project]');
     if (b) openProject(+b.dataset.project);
   });
+  const projectFromHash = () => d.projects.findIndex((_, i) => projectHash(i) === location.hash);
+  pm.addEventListener('close', () => {
+    if (!closingFromHistory && location.hash.startsWith('#project/')) history.pushState(null, '', '#projects');
+    closingFromHistory = false;
+  });
+  window.addEventListener('popstate', () => {
+    const i = projectFromHash();
+    if (i >= 0) openProject(i, false);
+    else if (pm.open) { closingFromHistory = true; pm.close(); }
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#project/"]');
+    if (!a) return;
+    const i = d.projects.findIndex((_, k) => projectHash(k) === a.getAttribute('href'));
+    if (i >= 0) { e.preventDefault(); openProject(i); }
+  });
+  window.addEventListener('load', () => { const i = projectFromHash(); if (i >= 0) openProject(i, false); });
 
   // Publications
   const pubs = [...d.publications.peerReviewed, ...d.publications.additional];
@@ -385,6 +409,12 @@
     const open = nav.classList.toggle('menu-open');
     menuBtn.setAttribute('aria-expanded', open);
     menuBtn.innerHTML = icon(open ? 'x' : 'menu', 18);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('menu-open')) {
+      nav.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', false);
+      menuBtn.innerHTML = icon('menu', 18); menuBtn.focus();
+    }
   });
   $('navLinks').addEventListener('click', e => {
     if (e.target.closest('a')) { nav.classList.remove('menu-open'); menuBtn.setAttribute('aria-expanded', false); menuBtn.innerHTML = icon('menu', 18); }
