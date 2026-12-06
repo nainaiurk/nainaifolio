@@ -171,12 +171,12 @@
       }
       for (let i = 1; i <= step.cmd.length; i++) {
         session.innerHTML = html + PS + step.cmd.slice(0, i) + cursor;
-        await sleep(28 + Math.random() * 40);
+        await sleep(14 + Math.random() * 20);
       }
       html += PS + step.cmd + '\n';
       session.innerHTML = html + cursor;
-      await sleep(260);
-      if (step.out) { html += `<span class="c-out">${step.out}</span>\n`; session.innerHTML = html + cursor; await sleep(420); }
+      await sleep(160);
+      if (step.out) { html += `<span class="c-out">${step.out}</span>\n`; session.innerHTML = html + cursor; await sleep(260); }
     }
     session.innerHTML = html;
     startStream(live);
