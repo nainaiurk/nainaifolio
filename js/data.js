@@ -17,7 +17,7 @@ const portfolioData = {
     terminal: [
       { cmd: "whoami", out: "Nainaiu Rakhaine, embedded systems engineer" },
       { cmd: "cat focus", out: "PCB design · firmware · RTOS · on-device AI" },
-      { cmd: "cat research", out: "digital health, PhD at University of North Texas" },
+      { cmd: "cat research", out: "cardiovascular measurement, digital health · UNT" },
       { cmd: "./probe --bus spi0 --decode" }
     ],
   },
@@ -25,7 +25,7 @@ const portfolioData = {
     title: "About",
     paragraphs: [
       "I design PCBs, write firmware on bare metal, FreeRTOS and Zephyr, and fit machine learning onto microcontrollers. I've built control electronics for an autonomous electric vehicle and an underwater robot, written PCB and PCBA design guides for JLCPCB, and contribute to Zephyr RTOS.",
-      "My current PhD research at UNT is in digital health: wearable sensing and low-power on-device intelligence."
+      "My current PhD research at UNT is in digital health: embedded hardware and software with AI for cardiovascular measurement."
     ]
   },
   expertiseAreas: [
@@ -53,7 +53,7 @@ const portfolioData = {
       period: "Aug 2026 - Present",
       location: "Denton, Texas",
       highlights: [
-        "Embedded hardware and on-device AI for health and wearable sensing research."
+        "Embedded hardware and software with on-device AI for cardiovascular measurement in digital health research."
       ]
     },
     {
@@ -113,7 +113,7 @@ const portfolioData = {
       degree: "Ph.D. in Computer Science and Engineering",
       institution: "University of North Texas",
       duration: "Aug 2026 – Present",
-      description: "Research in health-focused embedded systems and edge AI",
+      description: "Embedded systems and AI for digital health, focused on cardiovascular measurement",
       institutionUrl: "https://www.unt.edu/",
       location: "Denton, Texas"
     },
@@ -130,10 +130,10 @@ const portfolioData = {
   openSource: [
     {
       name: "Zephyr RTOS",
-      role: "Contributor",
-      description: "Contributions to the Zephyr Project, the Linux Foundation real-time OS for connected, resource-constrained devices.",
-      url: "https://github.com/zephyrproject-rtos/zephyr/pulls?q=is%3Apr+author%3Anainaiurk",
-      linkLabel: "Pull requests"
+      role: "Driver author · in review",
+      description: "Upstream sensor driver for the MAX30003, a single-lead ECG analog front end, so Zephyr applications can read ECG data from it directly.",
+      url: "https://github.com/zephyrproject-rtos/zephyr/pull/126489",
+      linkLabel: "Pull request #126489"
     },
     {
       name: "ESP32MultiWiFiProvision",
