@@ -192,6 +192,15 @@
       <h3>${a.label}</h3>
       <p>${a.description}</p>
     </article>`).join('');
+  // drawings play once when they come into view, and again on hover
+  const playArt = el => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
+  const artIO = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { setTimeout(() => playArt(e.target), 300); artIO.unobserve(e.target); }
+  }), { threshold: 0.6 });
+  document.querySelectorAll('.focus-item').forEach(el => {
+    artIO.observe(el);
+    el.addEventListener('mouseenter', () => playArt(el));
+  });
   // the watch reads a heart rate that drifts a little
   const bpm = document.querySelector('.art-bpm');
   if (bpm && !reduce) {
@@ -460,6 +469,6 @@
           setTimeout(() => { el.style.transitionDelay = ''; }, delay + 1000);
         });
     }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('[data-reveal], .section-head .label').forEach(el => io.observe(el));
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
   }
 })();

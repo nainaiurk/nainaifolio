@@ -244,14 +244,7 @@
     const kk = 1 - Math.pow(0.000001, dt || 0.016);
     probe[0] += (sx - probe[0]) * kk; probe[1] += (sy - probe[1]) * kk;
     const [px, py] = probe;
-    // soft copper light around the probe tip
-    const glow = ctx.createRadialGradient(px, py, 0, px, py, 120);
-    glow.addColorStop(0, colors.glow);
-    glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow;
-    ctx.fillRect(px - 120, py - 120, 240, 240);
     ctx.save();
-    ctx.shadowColor = colors.hot; ctx.shadowBlur = 10;
     ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(px - 14, py); ctx.lineTo(px - 4, py); ctx.moveTo(px + 4, py); ctx.lineTo(px + 14, py);
@@ -365,7 +358,7 @@
     const on = near ? Math.sin(bot.blink * 18) > 0 : Math.sin(bot.blink * 4) > -0.6;
     ctx.beginPath(); ctx.arc(5, 0, 2.2, 0, Math.PI * 2);
     ctx.fillStyle = on ? (bot.onLine ? colors.signal : colors.hot) : colors.label;
-    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = on ? 8 : 0; ctx.fill();
+    ctx.fill();
     ctx.restore();
     ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
     ctx.fillStyle = colors.label;
