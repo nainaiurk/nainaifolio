@@ -48,10 +48,10 @@ const portfolioData = {
   experience: [
     {
       role: "Research Assistant",
-      organization: "Health Embedded AI Lab, University of North Texas",
+      organization: "Embedded Health AI Lab, University of North Texas",
       organizationLink: "https://www.unt.edu/",
       logo: "assets/images/unt_logo.png",
-      period: "Aug 2026 - Present",
+      period: "Sep 2026 - Present",
       location: "Denton, Texas",
       highlights: [
         "Embedded hardware and software with on-device AI for wearable sensing devices in digital health research."
@@ -62,7 +62,7 @@ const portfolioData = {
       organization: "JLCPCB",
       organizationLink: "https://jlcpcb.com",
       logo: "assets/images/jlcpcb_logo.png",
-      period: "Sep 2025 - Jul 2026",
+      period: "Sep 2025 - Aug 2026",
       location: "Remote",
       highlights: [
         "Author detailed design guides spanning advanced PCB layout, PCBA, and SMT workflows.",
@@ -73,7 +73,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Embedded Systems Lab, SUST",
       logo: "assets/images/sust_logo.png",
-      period: "Jul 2023 - Jun 2026",
+      period: "Jan 2023 - Jun 2026",
       location: "Sylhet, Bangladesh",
       supervisor: "Assoc. Prof. Dr. Md Rashedujjaman",
       professorLink: "https://www.sust.edu/departments/eee/faculty/mrased-eee@sust.edu",
@@ -86,7 +86,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Sustainable Energy & IoT Group, SUST",
       logo: "assets/images/sust_logo.png",
-      period: "Jun 2022 - Jun 2026",
+      period: "Aug 2022 - Jun 2026",
       location: "Sylhet, Bangladesh",
       supervisor: "Asst. Prof. Arif Ahammad",
       professorLink: "https://www.sust.edu/departments/eee/faculty/arif-eee@sust.edu",
@@ -99,7 +99,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Autonomous Vehicle Research Group, SUST",
       logo: "assets/images/sust_logo.png",
-      period: "Jul 2024 - 2025",
+      period: "Jun 2023 - Jul 2025",
       location: "Sylhet, Bangladesh",
       supervisor: "Prof. Dr. Mohammad Shahidur Rahman",
       professorLink: "https://www.sust.edu/departments/cse/faculty/rahmanms@sust.edu",
@@ -122,7 +122,7 @@ const portfolioData = {
     {
       degree: "B.Sc. Engineering in Electrical and Electronic Engineering",
       institution: "Shahjalal University of Science and Technology",
-      duration: "2020 – 2025",
+      duration: "2020 – 2024",
       description: "Digital electronics, digital signal processing, VLSI, embedded systems, robotics",
       institutionUrl: "https://www.sust.edu/",
       location: "Sylhet, Bangladesh",
@@ -485,7 +485,7 @@ const portfolioData = {
       organization: "University robotics club",
       logo: "assets/images/robosust_logo.jpg",
       titleUrl: "https://drive.google.com/file/d/1gCTBNZSm8fb7HOHJ3zn9KoBJc8fmNhnI/view?usp=sharing",
-      period: "Mar 2023 – June 2025",
+      period: "Apr 2024 - Jun 2025",
       location: "SUST, Sylhet",
       highlights: [
         "Led 60+ members to organize 4 national robotics workshops for 300+ students from 15 universities.",
@@ -509,7 +509,7 @@ const portfolioData = {
       title: "Chair of Robotics and Automation Society",
       organization: "IEEE SUST Student Branch",
       logo: "assets/images/ieee.png",
-      period: "2024 - 2025",
+      period: "Apr 2023 - Jun 2025",
       location: "SUST, Sylhet",
       titleUrl: "https://www.facebook.com/ieeesust/",
       highlights: [
