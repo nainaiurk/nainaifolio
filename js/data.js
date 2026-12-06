@@ -33,7 +33,7 @@ const portfolioData = {
     {
       icon: "cpu",
       label: "Embedded Systems & IoT",
-      description: "Can design System on Chip(SoC) devices using compact PCB design. Integrate to low-power ESP32/STM32 platforms, IoT pipelines, and resilient data acquisition for ready autonomous systems.",
+      description: "Can design System on Chip(SoC) devices using compact PCB design. Integrate low-power ESP32, STM32 and nRF52 platforms, IoT pipelines and resilient data acquisition into ready autonomous systems.",
     },
     {
       icon: "bot",
@@ -155,6 +155,7 @@ const portfolioData = {
     "Microcontrollers & Microprocessors": [
       { label: "ESP32", level: 0.88 },
       { label: "STM32", level: 0.85 },
+      { label: "nRF52", level: 0.8 },
       { label: "Raspberry Pi Pico", level: 0.75 },
       { label: "Raspberry Pi", level: 0.75 },
       { label: "Jetson Nano", level: 0.75 }
