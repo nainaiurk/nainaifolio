@@ -28,30 +28,21 @@ const portfolioData = {
       "I'm a PhD student in Computer Science and Engineering at the University of North Texas. My research is in digital health: ECG and PPG sensing with embedded hardware and on-device AI."
     ]
   },
-  highlights: [
-    {
-      icon: "activity",
-      label: "ECG and PPG research",
-      description: "PhD research at UNT on ECG and PPG sensing with embedded hardware and on-device AI",
-      href: "#experience"
-    },
-    {
-      icon: "github",
-      label: "MAX30003 ECG driver for Zephyr",
-      description: "Upstream Zephyr RTOS sensor driver for a single-lead ECG front end, in review",
-      href: "https://github.com/zephyrproject-rtos/zephyr/pull/126489"
-    },
+  expertiseAreas: [
     {
       icon: "cpu",
-      label: "TinyML on ESP32-S3",
-      description: "Motor fault detection running on the microcontroller itself, my undergraduate thesis",
-      href: "#project/tinyml-motor-fault-detection"
+      label: "Embedded systems & IoT",
+      description: "Custom boards around ESP32, STM32 and nRF52, with firmware, wireless links and reliable data logging"
     },
     {
       icon: "bot",
-      label: "AUV for SAUVC 2025",
-      description: "Control PCB and firmware for an 8-thruster underwater robot that represented Bangladesh",
-      href: "#project/auv-autonomous-underwater-vehicle"
+      label: "Robotics",
+      description: "Control electronics and firmware for autonomous ground and underwater vehicles"
+    },
+    {
+      icon: "activity",
+      label: "TinyML & edge AI",
+      description: "Training and deploying small models on microcontrollers under tight memory and power budgets"
     }
   ],
   experience: [

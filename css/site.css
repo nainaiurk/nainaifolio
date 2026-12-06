@@ -317,12 +317,10 @@ main, .footer { position: relative; z-index: 1; }
 .portrait figcaption { margin-top: 12px; font-size: 12px; color: var(--muted); }
 
 .focus {
-  margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--card);
 }
-.focus-item { padding: 24px; text-decoration: none; color: inherit; transition: background-color 150ms var(--ease); }
-.focus-item:hover { background: var(--raised); }
-.focus-item:hover h3 { color: var(--accent-text); }
+.focus-item { padding: 24px; }
 .focus-item + .focus-item { border-left: 1px solid var(--line); }
 .focus-icon {
   display: inline-grid; place-items: center; width: 36px; height: 36px;
@@ -534,9 +532,6 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .portrait { max-width: 320px; }
   .about { align-items: start; }
   .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .focus { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .focus-item:nth-child(3) { border-left: 0; }
-  .focus-item:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 900px) {

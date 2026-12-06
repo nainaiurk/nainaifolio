@@ -185,15 +185,12 @@
 
   // About
   $('aboutText').innerHTML = d.introduction.paragraphs.map(p => `<p>${p}</p>`).join('');
-  $('focusList').innerHTML = d.highlights.map((a, i) => {
-    const out = a.href.startsWith('http');
-    return `
-    <a class="focus-item" href="${a.href}" ${out ? ext : ''} data-reveal style="--i:${i}">
+  $('focusList').innerHTML = d.expertiseAreas.map((a, i) => `
+    <article class="focus-item" data-reveal style="--i:${i}">
       <span class="focus-icon">${icon(a.icon, 18)}</span>
       <h3>${a.label}</h3>
       <p>${a.description}</p>
-    </a>`;
-  }).join('');
+    </article>`).join('');
 
   // Timelines
   const link = (text, url) => url ? `<a href="${url}" ${ext}>${text}</a>` : text;
