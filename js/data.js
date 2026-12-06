@@ -48,7 +48,7 @@ const portfolioData = {
   experience: [
     {
       role: "Research Assistant",
-      organization: "Embedded Health AI Lab, University of North Texas",
+      organization: "Health Embedded AI Lab, University of North Texas",
       organizationLink: "https://www.unt.edu/",
       logo: "assets/images/unt_logo.png",
       period: "Sep 2026 - Present",
