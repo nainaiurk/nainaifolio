@@ -92,17 +92,16 @@ body {
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 
-/* In-text links: a quiet copper underline that turns solid on hover */
+/* In-text links: underlined in the text colour, copper on hover */
 .prose a, .tl-body h3 a, .tl-org a, .tl-meta a, .pub-title, .text-link, .modal-text p a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  text-decoration-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  text-decoration-color: currentColor;
   transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
 }
 :is(.prose a, .tl-body h3 a, .tl-org a, .tl-meta a, .pub-title, .text-link, .modal-text p a):hover {
   color: var(--accent-text);
-  text-decoration-color: var(--accent-text);
 }
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
