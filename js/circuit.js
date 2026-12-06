@@ -2,6 +2,7 @@
 // Component footprints (QFP and SOIC chips, headers, passives) with silkscreen
 // designators; traces fan out from their pins and signal pulses travel along them.
 // A small line-follower robot drives the traces; click the board to send it somewhere.
+// The board is as tall as the page and scrolls with it; it is drawn in cached tiles.
 (function () {
   const canvas = document.getElementById('circuit');
   if (!canvas) return;
@@ -11,9 +12,11 @@
   const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
   const DIR_INDEX = { '1,0': 0, '0,1': 2, '-1,0': 4, '0,-1': 6 };
 
-  let w = 0, h = 0, dpr = 1, cols = 0, rows = 0;
+  let w = 0, h = 0, H = 0, dpr = 1, cols = 0, rows = 0, scrollY = 0, lastScroll = 0;
+  let vis = [], visParts = [], pointerC = null;
+  const TILE = 512, tiles = new Map();
   let traces = [], parts = [], pulses = [];
-  let staticLayer = null, colors = {};
+  let colors = {};
   let raf = 0, last = 0, pointer = null, lastSpawn = 0;
   let used = new Set();
   const key = (x, y) => x + ',' + y;
@@ -86,13 +89,14 @@
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     w = window.innerWidth; h = window.innerHeight;
+    H = Math.max(document.documentElement.scrollHeight, h);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
-    cols = Math.ceil(w / GRID); rows = Math.ceil(h / GRID);
+    cols = Math.ceil(w / GRID); rows = Math.ceil(H / GRID);
     used = new Set(); traces = []; parts = []; pulses = [];
     Object.keys(counters).forEach(k => { counters[k] = 0; });
 
-    const area = w * h;
+    const area = w * H;
     const nParts = Math.max(4, Math.round(area / 110000));
     const kinds = ['qfp', 'qfp', 'soic', 'soic', 'header', 'passive', 'passive', 'passive', 'xtal'];
     for (let tries = 0; parts.length < nParts && tries < nParts * 30; tries++) {
@@ -116,17 +120,37 @@
       const t = route(randInt(0, cols), randInt(0, rows), randInt(0, 3) * 2, 4);
       if (t) traces.push(t);
     }
+    scrollY = lastScroll = window.scrollY;
+    updateVisible();
     botReset();
     drawStatic();
   }
 
+  function updateVisible() {
+    const top = scrollY - 60, bottom = scrollY + h + 60;
+    vis = traces.filter(t => t.box[3] > top && t.box[1] < bottom);
+    visParts = parts.filter(p => p.box[3] > top && p.box[1] < bottom);
+  }
+
   function drawStatic() {
     readColors();
-    staticLayer = document.createElement('canvas');
-    staticLayer.width = canvas.width; staticLayer.height = canvas.height;
-    const g = staticLayer.getContext('2d');
-    g.scale(dpr, dpr);
+    tiles.clear();
+    paint(0);
+  }
+
+  // one band of the board, TILE px tall, rendered once and reused while it stays near the viewport
+  const traceListRef = () => traces, partsRef = () => parts;
+  function tile(i) {
+    const traceList = traceListRef(), partList = partsRef();
+    if (tiles.has(i)) { const c = tiles.get(i); tiles.delete(i); tiles.set(i, c); return c; }
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * dpr); c.height = Math.round(TILE * dpr);
+    const g = c.getContext('2d');
+    g.scale(dpr, dpr); g.translate(0, -i * TILE);
     g.lineJoin = 'round'; g.lineCap = 'round';
+    const y0 = i * TILE - 40, y1 = (i + 1) * TILE + 40;
+    const inBand = b => b[3] > y0 && b[1] < y1;
+    const traces = traceList.filter(t => inBand(t.box)), parts = partList.filter(p => inBand(p.box));
 
     g.lineWidth = 1.25; g.strokeStyle = colors.trace;
     for (const t of traces) {
@@ -173,7 +197,9 @@
       const lx = p.type === 'header' ? x + pw + 6 : x + 2, ly = p.type === 'header' ? y + 10 : y - 10;
       g.fillText(p.ref, lx, ly);
     }
-    paint(0);
+    tiles.set(i, c);
+    if (tiles.size > Math.ceil(h / TILE) + 2) tiles.delete(tiles.keys().next().value);
+    return c;
   }
 
   function pointAt(t, d) {
@@ -191,8 +217,9 @@
     let t = trace;
     if (!t) {
       // most signals leave a chip
-      const fromParts = traces.filter(x => x.fromPart);
-      t = (fromParts.length && Math.random() < 0.7) ? pick(fromParts) : pick(traces);
+      if (!vis.length) return;
+      const fromParts = vis.filter(x => x.fromPart);
+      t = (fromParts.length && Math.random() < 0.7) ? pick(fromParts) : pick(vis);
     }
     if (!t) return;
     pulses.push({ t, d: 0, speed: bright ? rand(220, 320) : rand(90, 200), tail: rand(36, 72), signal: bright ? Math.random() < 0.35 : Math.random() < 0.2 });
@@ -200,7 +227,7 @@
 
   function nearestTrace(x, y) {
     let best = null, bestD = 160;
-    for (const t of traces) {
+    for (const t of vis) {
       const d = Math.hypot(t.poly[0][0] - x, t.poly[0][1] - y);
       if (d < bestD) { bestD = d; best = t; }
     }
@@ -214,7 +241,7 @@
 
   function drawProbe(dt) {
     const k = 1 - Math.pow(0.0001, dt || 0.016);
-    for (const t of traces) {
+    for (const t of vis) {
       const target = pointer ? Math.max(0, 1 - boxDist(t.box, pointer[0], pointer[1]) / R) : 0;
       t.heat += (target - t.heat) * k;
       if (t.heat < 0.02) continue;
@@ -224,7 +251,7 @@
       for (let i = 1; i < t.poly.length; i++) ctx.lineTo(t.poly[i][0], t.poly[i][1]);
       ctx.stroke();
     }
-    for (const p of parts) {
+    for (const p of visParts) {
       const inside = pointer && pointer[0] > p.box[0] && pointer[0] < p.box[2] && pointer[1] > p.box[1] && pointer[1] < p.box[3];
       p.heat += ((inside ? 1 : 0) - p.heat) * k;
       if (p.heat < 0.02) continue;
@@ -241,6 +268,7 @@
     if (!pointer) { probe = null; return; }
     const sx = Math.round(pointer[0] / GRID) * GRID, sy = Math.round(pointer[1] / GRID) * GRID;
     if (!probe) probe = [sx, sy];
+    else probe[1] += scrollY - lastScroll; // ride along with the page
     const kk = 1 - Math.pow(0.000001, dt || 0.016);
     probe[0] += (sx - probe[0]) * kk; probe[1] += (sy - probe[1]) * kk;
     const [px, py] = probe;
@@ -274,23 +302,26 @@
   function mkPath(poly, trace) { return { poly, segLen: poly.slice(1).map((q, i) => Math.hypot(q[0] - poly[i][0], q[1] - poly[i][1])), length: polyLen(poly), trace }; }
   function botReset() {
     if (!traces.length) { bot = null; return; }
-    const pool = traces.filter(t => t.length > GRID * 6 && t.poly[0][0] > 40 && t.poly[0][0] < w - 40);
-    const t = pick(pool.length ? pool : traces);
+    const src = vis.length ? vis : traces;
+    const pool = src.filter(t => t.length > GRID * 6 && t.poly[0][0] > 40 && t.poly[0][0] < w - 40 && t.poly[0][1] > scrollY + 80 && t.poly[0][1] < scrollY + h - 80);
+    const t = pick(pool.length ? pool : src);
     const [x, y] = t.poly[0];
-    bot = { x, y, a: 0, path: mkPath(t.poly, t), d: 0, onLine: true, blink: 0, target: null };
+    bot = { x, y, a: 0, path: mkPath(t.poly, t), d: 0, onLine: true, blink: 0, target: null, away: 0 };
     const [nx, ny] = pointAt(bot.path, 4); bot.a = Math.atan2(ny - y, nx - x);
   }
   // at the end of a trace: turn onto a trace that touches this point (a junction),
   // heading toward the click or cursor if there is one; with no junction, U-turn
   function botNext() {
-    const goal = bot.target || pointer;
+    // with no cursor or click, drift back toward the middle of the screen when near its edges
+    const mid = [w / 2, scrollY + h / 2];
+    const goal = bot.target || pointer || (Math.abs(bot.y - mid[1]) > h * 0.3 ? mid : null);
     if (bot.target && Math.hypot(bot.target[0] - bot.x, bot.target[1] - bot.y) < GRID * 3) bot.target = null;
     const opts = [];
     const add = (poly, t) => {
       const path = mkPath(poly, t);
       if (path.length < GRID * 2) return;
       const [fx, fy] = poly[poly.length - 1];
-      const off = fx < 12 || fy < 12 || fx > w - 12 || fy > h - 12 ? 300 : 0;
+      const off = fx < 12 || fy < 12 || fx > w - 12 || fy > H - 12 ? 300 : 0;
       const score = (goal ? Math.hypot(fx - goal[0], fy - goal[1]) : -path.length * 0.5 + Math.random() * 120) + off;
       opts.push({ path, score });
     };
@@ -319,6 +350,9 @@
   }
   function botStep(dt) {
     if (!bot) return;
+    // scrolled out of sight for a moment: put it back on a trace on screen
+    bot.away = bot.y < scrollY - 40 || bot.y > scrollY + h + 40 ? bot.away + dt : 0;
+    if (bot.away > 0.8) { botReset(); return; }
     bot.d += BOT_SPEED * (bot.onLine ? 1 : 0.7) * dt;
     if (bot.d >= bot.path.length) {
       const [ex, ey] = bot.path.poly[bot.path.poly.length - 1];
@@ -380,10 +414,17 @@
   }
 
   function paint(dt) {
+    scrollY = window.scrollY;
+    if (scrollY !== lastScroll || !vis.length) updateVisible();
+    pointer = pointerC ? [pointerC[0], pointerC[1] + scrollY] : null;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (staticLayer) ctx.drawImage(staticLayer, 0, 0);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (traces.length) {
+      for (let i = Math.floor(scrollY / TILE); i * TILE < scrollY + h; i++) {
+        ctx.drawImage(tile(i), 0, Math.round((i * TILE - scrollY) * dpr));
+      }
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -scrollY * dpr);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     drawProbe(dt);
     botStep(dt); drawBot();
@@ -408,7 +449,7 @@
       }
     }
     pulses = pulses.filter(p => p.d - p.tail < p.t.length);
-    for (const t of traces) {
+    for (const t of vis) {
       if (t.glow > 0.01) {
         const [ex, ey] = t.poly[t.poly.length - 1];
         ctx.globalAlpha = t.glow; ctx.fillStyle = t.glowColor || colors.pulse;
@@ -417,12 +458,13 @@
       }
     }
     ctx.globalAlpha = 1;
+    lastScroll = scrollY;
   }
 
   function frame(now) {
     const dt = Math.min((now - (last || now)) / 1000, 0.05);
     last = now;
-    const rate = Math.max(3, traces.length / 30);
+    const rate = Math.max(3, vis.length / 30);
     if (Math.random() < rate * dt) spawn();
     if (pointer && now - lastSpawn > 160) {
       const t = nearestTrace(pointer[0], pointer[1]);
@@ -435,6 +477,7 @@
   function start() {
     cancelAnimationFrame(raf);
     last = 0;
+    raf = 0;
     if (!reduce.matches && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
@@ -447,18 +490,27 @@
   });
   window.addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
-    pointer = [e.clientX, e.clientY];
+    pointerC = [e.clientX, e.clientY];
     if (reduce.matches) paint(0.2);
   }, { passive: true });
   window.addEventListener('pointerdown', e => {
     // clicks on links, buttons and text fields belong to the page, not the board
     if (e.target.closest('a, button, input, textarea, select, dialog, [role="menu"]')) return;
-    if (!reduce.matches) { burst(e.clientX, e.clientY); if (bot) bot.target = [e.clientX, e.clientY]; }
+    if (!reduce.matches) { const y = e.clientY + window.scrollY; burst(e.clientX, y); if (bot) bot.target = [e.clientX, y]; }
   });
-  document.addEventListener('mouseleave', () => { pointer = null; });
+  document.addEventListener('mouseleave', () => { pointerC = null; });
   document.addEventListener('visibilitychange', start);
   reduce.addEventListener('change', start);
   window.addEventListener('themechange', drawStatic);
+  // a still board (reduced motion, hidden tab) still has to follow the page
+  window.addEventListener('scroll', () => { if (!raf || reduce.matches) paint(0); }, { passive: true });
+  // the page grows as images and fonts arrive: re-route the board to its new height
+  let growTimer;
+  new ResizeObserver(() => {
+    if (Math.abs(document.documentElement.scrollHeight - H) < 160) return;
+    clearTimeout(growTimer);
+    growTimer = setTimeout(() => { layout(); start(); }, 300);
+  }).observe(document.body);
   if (document.fonts) document.fonts.ready.then(drawStatic);
 
   layout();
