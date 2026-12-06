@@ -91,6 +91,19 @@ body {
 
 img { display: block; max-width: 100%; }
 a { color: inherit; }
+
+/* In-text links: a quiet copper underline that turns solid on hover */
+.prose a, .tl-body h3 a, .tl-org a, .tl-meta a, .pub-title, .text-link, .modal-text p a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  transition: color 150ms var(--ease), text-decoration-color 150ms var(--ease);
+}
+:is(.prose a, .tl-body h3 a, .tl-org a, .tl-meta a, .pub-title, .text-link, .modal-text p a):hover {
+  color: var(--accent-text);
+  text-decoration-color: var(--accent-text);
+}
 h1, h2, h3, p { margin: 0; }
 button { font: inherit; color: inherit; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
@@ -347,15 +360,10 @@ main, .footer { position: relative; z-index: 1; }
   content: ''; position: absolute; inset: 12px; border: 1.5px solid var(--muted); border-radius: 3px;
 }
 .tl-body h3 { font-size: 17px; font-weight: 500; line-height: 1.4; }
-.tl-body h3 a { text-decoration: none; }
-.tl-body h3 a:hover { color: var(--accent-text); }
 .tl-org { margin-top: 2px; font-size: 15px; color: var(--text-2); }
-.tl-org a { text-decoration: none; }
-.tl-org a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .dot-sep { color: var(--muted); }
 .tl-meta { margin-top: 4px; font-size: 14px; color: var(--muted); }
-.tl-meta a { color: var(--text-2); text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
-.tl-meta a:hover { color: var(--text); }
+.tl-meta a { color: var(--text-2); }
 
 .ticks { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
 .ticks li {
@@ -380,7 +388,7 @@ main, .footer { position: relative; z-index: 1; }
 .oss .link-row { gap: 20px; margin-top: 4px; }
 .text-link {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 14px; color: var(--text); text-decoration: none;
+  font-size: 14px; color: var(--text);
   transition: color 150ms var(--ease);
 }
 .text-link .ic { color: var(--muted); transition: color 150ms var(--ease); }
@@ -422,10 +430,8 @@ main, .footer { position: relative; z-index: 1; }
 .pub:first-child { border-top: 0; padding-top: 4px; }
 .pub-year { font-size: 13px; color: var(--muted); padding-top: 3px; font-variant-numeric: tabular-nums; }
 .pub-title {
-  font-size: 16px; font-weight: 500; line-height: 1.45; text-decoration: none;
-  transition: color 150ms var(--ease);
+  font-size: 16px; font-weight: 500; line-height: 1.45;
 }
-.pub-title:hover { color: var(--accent-text); }
 .pub-authors { margin-top: 6px; font-size: 14px; color: var(--muted); }
 .pub-authors .me { color: var(--text); }
 .pub-venue { margin-top: 2px; font-size: 14px; color: var(--text-2); }
