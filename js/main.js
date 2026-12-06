@@ -76,7 +76,7 @@
   })();
 
   function startStream(host) {
-    const TICK = 1 / 40;          // seconds per half clock
+    const TICK = 1 / 28;          // seconds per half clock
     const PX = 7;                 // pixels per tick
     const H = 112;
     host.innerHTML = `<span class="c-label">spi0 · mode 0 · logic analyzer</span><canvas class="c-strip" height="${H}"></canvas><span class="c-read"></span>`;
