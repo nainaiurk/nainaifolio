@@ -259,6 +259,11 @@
       </span>
     </button>`).join('');
 
+  document.querySelectorAll('.project-img img').forEach(img => {
+    const done = () => img.classList.add('loaded');
+    if (img.complete && img.naturalWidth) done(); else { img.addEventListener('load', done); img.addEventListener('error', done); }
+  });
+
   const pm = $('projectModal');
   const slugOf = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const projectHash = i => '#project/' + slugOf(d.projects[i].title);
@@ -433,9 +438,16 @@
   if (!reduce && 'IntersectionObserver' in window) {
     root.classList.add('js-reveal');
     const io = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-      });
+      // stagger whatever arrives together, in page order, so cards stack in one after another
+      entries.filter(en => en.isIntersecting)
+        .sort((a, b) => a.target.compareDocumentPosition(b.target) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)
+        .forEach((en, k) => {
+          const el = en.target, delay = Math.min(k, 8) * 110;
+          el.style.transitionDelay = delay + 'ms';
+          el.style.setProperty('--settle', delay + 600 + 'ms');
+          el.classList.add('in'); io.unobserve(el);
+          setTimeout(() => { el.style.transitionDelay = ''; }, delay + 1000);
+        });
     }, { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('[data-reveal], .section-head .label').forEach(el => io.observe(el));
   }

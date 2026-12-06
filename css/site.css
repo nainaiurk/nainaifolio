@@ -63,6 +63,7 @@
   --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --float: cubic-bezier(0.16, 1, 0.3, 1);
   --r-sm: 6px;
   --r: 10px;
   --r-card: 14px;
@@ -569,7 +570,7 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   100% { transform: scaleX(1); opacity: 0; }
 }
 
-/* Project cards: rise in, photo revealed by a scan, inspection marks settle on the corners */
+/* Project cards: float up and settle one after another; inspection marks land on the corners */
 .project-img { position: relative; }
 .project-img::before, .project-img::after {
   content: ''; position: absolute; z-index: 1; width: 14px; height: 14px; pointer-events: none;
@@ -577,19 +578,18 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
 }
 .project-img::before { top: 10px; left: 10px; border-top-width: 1.5px; border-left-width: 1.5px; }
 .project-img::after { bottom: 10px; right: 10px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-.js-reveal .project[data-reveal] { transform: translateY(24px); transition-duration: 600ms; transition-delay: calc(var(--i, 0) * 90ms); }
-.js-reveal .project[data-reveal].in { transform: none; }
-.js-reveal .project .project-img img {
-  clip-path: inset(0 0 100% 0);
-  transition: clip-path 700ms var(--ease), transform 400ms var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms + 150ms), 0ms;
+.project-img img { opacity: 0; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+.project-img img.loaded { opacity: 1; }
+.js-reveal .project[data-reveal] {
+  transform: translateY(48px) scale(0.96);
+  transition: opacity 600ms var(--float), transform 900ms var(--float),
+    border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
-.js-reveal .project.in .project-img img { clip-path: inset(0 0 0 0); }
+.js-reveal .project[data-reveal].in { transform: none; }
 .js-reveal .project .project-img::before { opacity: 0; transform: translate(-6px, -6px); }
 .js-reveal .project .project-img::after { opacity: 0; transform: translate(6px, 6px); }
 .js-reveal .project .project-img::before, .js-reveal .project .project-img::after {
-  transition: opacity 260ms var(--ease), transform 260ms var(--ease);
-  transition-delay: calc(var(--i, 0) * 90ms + 700ms);
+  transition: opacity 260ms var(--ease) var(--settle, 600ms), transform 260ms var(--ease) var(--settle, 600ms);
 }
 .js-reveal .project.in .project-img::before, .js-reveal .project.in .project-img::after { opacity: 0.9; transform: none; }
 
