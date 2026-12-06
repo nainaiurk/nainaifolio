@@ -558,6 +558,9 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
 @media (max-width: 640px) {
   .eyebrow { font-size: 11px; gap: 8px; padding: 6px 10px 6px 8px; }
   .about .portrait { max-width: 240px; }
+  .prose p { font-size: 15px; line-height: 1.6; }
+  .prose p + p { margin-top: 12px; }
+  .about .section-head { margin-bottom: 16px; }
   .wrap, .nav-inner { padding: 0 20px; }
   .hero { padding: calc(var(--nav-h) + 28px) 0 40px; gap: 32px; }
   .hero-grid { gap: 32px; }
