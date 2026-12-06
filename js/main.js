@@ -192,15 +192,6 @@
       <h3>${a.label}</h3>
       <p>${a.description}</p>
     </article>`).join('');
-  // drawings play once when they come into view, and again on hover
-  const playArt = el => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
-  const artIO = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { setTimeout(() => playArt(e.target), 300); artIO.unobserve(e.target); }
-  }), { threshold: 0.6 });
-  document.querySelectorAll('.focus-item').forEach(el => {
-    artIO.observe(el);
-    el.addEventListener('mouseenter', () => playArt(el));
-  });
   // the watch reads a heart rate that drifts a little
   const bpm = document.querySelector('.art-bpm');
   if (bpm && !reduce) {
@@ -358,7 +349,7 @@
   $('skillList').innerHTML = Object.entries(d.skills).map(([group, items]) => `
     <div class="skill-group" data-reveal>
       <h3 class="label mono">${group}</h3>
-      <ul class="chips">${items.map(s => `<li>${s.label}</li>`).join('')}</ul>
+      <ul class="chips">${items.map(s => `<li>${skillLogo(s.label)}${s.label}</li>`).join('')}</ul>
     </div>`).join('');
 
   // Awards
