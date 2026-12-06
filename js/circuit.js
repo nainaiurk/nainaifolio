@@ -1,0 +1,280 @@
+// Animated PCB background: a routed board behind the whole page.
+// Component footprints (QFP and SOIC chips, headers, passives) with silkscreen
+// designators; traces fan out from their pins and signal pulses travel along them.
+(function () {
+  const canvas = document.getElementById('circuit');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const GRID = 24;
+  const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const DIR_INDEX = { '1,0': 0, '0,1': 2, '-1,0': 4, '0,-1': 6 };
+
+  let w = 0, h = 0, dpr = 1, cols = 0, rows = 0;
+  let traces = [], parts = [], pulses = [];
+  let staticLayer = null, colors = {};
+  let raf = 0, last = 0, pointer = null, lastSpawn = 0;
+  let used = new Set();
+  const key = (x, y) => x + ',' + y;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const randInt = (a, b) => Math.floor(rand(a, b + 1));
+  const pick = arr => arr[randInt(0, arr.length - 1)];
+
+  function readColors() {
+    const s = getComputedStyle(document.documentElement);
+    const v = n => s.getPropertyValue(n).trim();
+    colors = { trace: v('--trace'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), pulse: v('--accent'), signal: v('--signal') };
+  }
+
+  // ---------- footprints ----------
+  const counters = { U: 0, J: 0, R: 0, C: 0, Y: 0 };
+  function makePart(type) {
+    let pw, ph, ref;
+    if (type === 'qfp') { pw = ph = randInt(4, 6); ref = 'U' + (++counters.U); }
+    else if (type === 'soic') { pw = randInt(3, 5); ph = 2; ref = 'U' + (++counters.U); }
+    else if (type === 'header') { pw = 1; ph = randInt(4, 8); ref = 'J' + (++counters.J); }
+    else if (type === 'xtal') { pw = 2; ph = 1; ref = 'Y' + (++counters.Y); }
+    else { pw = 2; ph = 1; ref = (Math.random() < 0.5 ? 'R' : 'C') + randInt(1, 48); }
+    const x0 = randInt(1, Math.max(1, cols - pw - 2)), y0 = randInt(1, Math.max(1, rows - ph - 2));
+    for (let x = x0 - 2; x < x0 + pw + 2; x++) for (let y = y0 - 2; y < y0 + ph + 2; y++) if (used.has(key(x, y))) return null;
+    for (let x = x0 - 1; x < x0 + pw + 1; x++) for (let y = y0 - 1; y < y0 + ph + 1; y++) used.add(key(x, y));
+    const pins = [];
+    if (type === 'qfp') {
+      for (let i = 0; i < pw; i++) { pins.push({ x: x0 + i, y: y0 - 1, d: [0, -1] }); pins.push({ x: x0 + i, y: y0 + ph, d: [0, 1] }); }
+      for (let j = 0; j < ph; j++) { pins.push({ x: x0 - 1, y: y0 + j, d: [-1, 0] }); pins.push({ x: x0 + pw, y: y0 + j, d: [1, 0] }); }
+    } else if (type === 'soic') {
+      for (let i = 0; i < pw; i++) { pins.push({ x: x0 + i, y: y0 - 1, d: [0, -1] }); pins.push({ x: x0 + i, y: y0 + ph, d: [0, 1] }); }
+    } else if (type === 'header') {
+      for (let j = 0; j < ph; j++) pins.push({ x: x0 + (Math.random() < 0.5 ? -1 : 1), y: y0 + j, d: [Math.random() < 0.5 ? -1 : 1, 0], round: true, onBody: true, bx: x0, by: y0 + j });
+    } else {
+      pins.push({ x: x0 - 1, y: y0, d: [-1, 0] }); pins.push({ x: x0 + pw, y: y0, d: [1, 0] });
+    }
+    return { type, x0, y0, pw, ph, ref, pins };
+  }
+
+  // ---------- routing ----------
+  function route(x, y, dir, minCells) {
+    if (used.has(key(x, y))) return null;
+    const pts = [[x, y]], cells = [key(x, y)];
+    const segments = randInt(2, 5);
+    for (let s = 0; s < segments; s++) {
+      const len = randInt(2, 9);
+      let ok = 0;
+      for (let i = 0; i < len; i++) {
+        const nx = x + DIRS[dir][0], ny = y + DIRS[dir][1];
+        if (nx < -1 || ny < -1 || nx > cols + 1 || ny > rows + 1 || used.has(key(nx, ny))) break;
+        x = nx; y = ny; cells.push(key(x, y)); ok++;
+      }
+      if (!ok) break;
+      pts.push([x, y]);
+      dir = (dir + (Math.random() < 0.5 ? 1 : 7)) % 8; // 45 degree bends
+    }
+    if (pts.length < 2 || cells.length < minCells) return null;
+    cells.forEach(c => used.add(c));
+    const poly = pts.map(([px, py]) => [px * GRID + GRID / 2, py * GRID + GRID / 2]);
+    const segLen = [];
+    let length = 0;
+    for (let i = 1; i < poly.length; i++) {
+      const l = Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
+      segLen.push(l); length += l;
+    }
+    return { poly, segLen, length, glow: 0 };
+  }
+
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    cols = Math.ceil(w / GRID); rows = Math.ceil(h / GRID);
+    used = new Set(); traces = []; parts = []; pulses = [];
+    Object.keys(counters).forEach(k => { counters[k] = 0; });
+
+    const area = w * h;
+    const nParts = Math.max(4, Math.round(area / 110000));
+    const kinds = ['qfp', 'qfp', 'soic', 'soic', 'header', 'passive', 'passive', 'passive', 'xtal'];
+    for (let tries = 0; parts.length < nParts && tries < nParts * 30; tries++) {
+      const p = makePart(pick(kinds));
+      if (p) parts.push(p);
+    }
+    // fan traces out of the pins
+    for (const p of parts) {
+      for (const pin of p.pins) {
+        const chance = p.type === 'qfp' ? 0.55 : p.type === 'soic' ? 0.7 : 0.9;
+        if (Math.random() > chance) continue;
+        used.delete(key(pin.x, pin.y));
+        const t = route(pin.x, pin.y, DIR_INDEX[pin.d.join(',')], 3);
+        if (t) { t.fromPart = true; traces.push(t); }
+        else used.add(key(pin.x, pin.y));
+      }
+    }
+    // free traces between parts
+    const target = traces.length + Math.round(area / 16000);
+    for (let tries = 0; traces.length < target && tries < target * 10; tries++) {
+      const t = route(randInt(0, cols), randInt(0, rows), randInt(0, 3) * 2, 4);
+      if (t) traces.push(t);
+    }
+    drawStatic();
+  }
+
+  function drawStatic() {
+    readColors();
+    staticLayer = document.createElement('canvas');
+    staticLayer.width = canvas.width; staticLayer.height = canvas.height;
+    const g = staticLayer.getContext('2d');
+    g.scale(dpr, dpr);
+    g.lineJoin = 'round'; g.lineCap = 'round';
+
+    g.lineWidth = 1.25; g.strokeStyle = colors.trace;
+    for (const t of traces) {
+      g.beginPath(); g.moveTo(t.poly[0][0], t.poly[0][1]);
+      for (let i = 1; i < t.poly.length; i++) g.lineTo(t.poly[i][0], t.poly[i][1]);
+      g.stroke();
+    }
+    g.fillStyle = colors.pad;
+    for (const t of traces) {
+      const [ex, ey] = t.poly[t.poly.length - 1];
+      g.beginPath(); g.arc(ex, ey, 3.5, 0, Math.PI * 2); g.fill(); // via
+      if (!t.fromPart) { const [sx, sy] = t.poly[0]; g.fillRect(sx - 3, sy - 3, 6, 6); }
+    }
+
+    g.font = '500 10px "Geist Mono", ui-monospace, monospace';
+    for (const p of parts) {
+      const x = p.x0 * GRID, y = p.y0 * GRID, pw = p.pw * GRID, ph = p.ph * GRID;
+      g.strokeStyle = colors.body; g.lineWidth = 1.25;
+      if (p.type === 'header') {
+        g.strokeRect(x + 2.5, y + 2.5, pw - 5, ph - 5);
+        g.fillStyle = colors.pad;
+        for (let j = 0; j < p.ph; j++) {
+          g.beginPath(); g.arc(x + GRID / 2, y + j * GRID + GRID / 2, j === 0 ? 4.5 : 4, 0, Math.PI * 2);
+          j === 0 ? g.fillRect(x + GRID / 2 - 4.5, y + GRID / 2 - 4.5, 9, 9) : g.fill();
+        }
+      } else if (p.type === 'passive' || p.type === 'xtal') {
+        g.fillStyle = colors.pad;
+        g.fillRect(x - 4, y + 5, 12, GRID - 10);
+        g.fillRect(x + pw - 8, y + 5, 12, GRID - 10);
+        g.strokeRect(x + 10.5, y + 7.5, pw - 21, GRID - 15);
+      } else {
+        g.strokeRect(x + 4.5, y + 4.5, pw - 9, ph - 9);
+        g.beginPath(); g.arc(x + 12, y + 12, 2.5, 0, Math.PI * 2); g.fillStyle = colors.body; g.fill(); // pin 1
+        g.fillStyle = colors.pad;
+        for (const pin of p.pins) {
+          const cx = pin.x * GRID + GRID / 2, cy = pin.y * GRID + GRID / 2;
+          const horiz = pin.d[1] === 0;
+          // pad sits between body edge and trace start
+          const px = cx - pin.d[0] * 6, py = cy - pin.d[1] * 6;
+          horiz ? g.fillRect(px - 7, py - 2.5, 14, 5) : g.fillRect(px - 2.5, py - 7, 5, 14);
+        }
+      }
+      g.fillStyle = colors.label;
+      const lx = p.type === 'header' ? x + pw + 6 : x + 2, ly = p.type === 'header' ? y + 10 : y - 10;
+      g.fillText(p.ref, lx, ly);
+    }
+    paint(0);
+  }
+
+  function pointAt(t, d) {
+    for (let i = 0; i < t.segLen.length; i++) {
+      if (d <= t.segLen[i]) {
+        const a = t.poly[i], b = t.poly[i + 1], k = d / t.segLen[i];
+        return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      }
+      d -= t.segLen[i];
+    }
+    return t.poly[t.poly.length - 1];
+  }
+
+  function spawn(trace) {
+    let t = trace;
+    if (!t) {
+      // most signals leave a chip
+      const fromParts = traces.filter(x => x.fromPart);
+      t = (fromParts.length && Math.random() < 0.7) ? pick(fromParts) : pick(traces);
+    }
+    if (!t) return;
+    pulses.push({ t, d: 0, speed: rand(90, 200), tail: rand(36, 72), signal: Math.random() < 0.2 });
+  }
+
+  function nearestTrace(x, y) {
+    let best = null, bestD = 160;
+    for (const t of traces) {
+      const d = Math.hypot(t.poly[0][0] - x, t.poly[0][1] - y);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    return best;
+  }
+
+  function paint(dt) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (staticLayer) ctx.drawImage(staticLayer, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineCap = 'round';
+    for (const p of pulses) {
+      p.d += p.speed * dt;
+      const color = p.signal ? colors.signal : colors.pulse;
+      const steps = 10;
+      for (let i = 0; i < steps; i++) {
+        const d0 = p.d - (p.tail * i) / steps, d1 = p.d - (p.tail * (i + 1)) / steps;
+        if (d0 < 0 || d1 > p.t.length) continue;
+        const a = pointAt(p.t, Math.max(0, d1)), b = pointAt(p.t, Math.min(p.t.length, d0));
+        ctx.globalAlpha = 0.9 * (1 - i / steps);
+        ctx.strokeStyle = color; ctx.lineWidth = 1.75;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+      if (p.d <= p.t.length) {
+        const [hx, hy] = pointAt(p.t, p.d);
+        ctx.globalAlpha = 1; ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(hx, hy, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (!p.arrived) {
+        p.arrived = true; p.t.glow = 1; p.t.glowColor = color;
+      }
+    }
+    pulses = pulses.filter(p => p.d - p.tail < p.t.length);
+    for (const t of traces) {
+      if (t.glow > 0.01) {
+        const [ex, ey] = t.poly[t.poly.length - 1];
+        ctx.globalAlpha = t.glow; ctx.fillStyle = t.glowColor || colors.pulse;
+        ctx.beginPath(); ctx.arc(ex, ey, 3.5, 0, Math.PI * 2); ctx.fill();
+        t.glow *= Math.pow(0.04, dt);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(now) {
+    const dt = Math.min((now - (last || now)) / 1000, 0.05);
+    last = now;
+    const rate = Math.max(3, traces.length / 30);
+    if (Math.random() < rate * dt) spawn();
+    if (pointer && now - lastSpawn > 160) {
+      const t = nearestTrace(pointer[0], pointer[1]);
+      if (t) { spawn(t); lastSpawn = now; }
+    }
+    paint(dt);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    cancelAnimationFrame(raf);
+    last = 0;
+    if (!reduce.matches && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+
+  let resizeTimer, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (Math.abs(window.innerWidth - lastW) < 2 && Math.abs(window.innerHeight - h) < 120) return;
+    lastW = window.innerWidth;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { layout(); start(); }, 150);
+  });
+  window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = [e.clientX, e.clientY]; }, { passive: true });
+  document.addEventListener('mouseleave', () => { pointer = null; });
+  document.addEventListener('visibilitychange', start);
+  reduce.addEventListener('change', start);
+  window.addEventListener('themechange', drawStatic);
+  if (document.fonts) document.fonts.ready.then(drawStatic);
+
+  layout();
+  start();
+})();

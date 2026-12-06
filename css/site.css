@@ -18,12 +18,10 @@
   --accent-ink: #1b0e05;
   --accent-text: #e3894c;
   --signal: #4cc38a;
-  --scope-grid: rgba(170, 210, 190, 0.045);
-  --scope-tick: rgba(170, 210, 190, 0.08);
-  --scope-label: rgba(170, 210, 190, 0.32);
-  --scope-ecg: rgba(76, 195, 138, 0.55);
-  --scope-ppg: rgba(227, 137, 76, 0.42);
-  --scope-imu: rgba(163, 173, 168, 0.3);
+  --trace: rgba(160, 200, 180, 0.09);
+  --trace-pad: rgba(160, 200, 180, 0.15);
+  --trace-body: rgba(160, 200, 180, 0.16);
+  --trace-label: rgba(160, 200, 180, 0.26);
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
   --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color-scheme: dark;
@@ -44,12 +42,10 @@
   --accent-ink: #ffffff;
   --accent-text: #a8571d;
   --signal: #16a34a;
-  --scope-grid: rgba(30, 60, 45, 0.06);
-  --scope-tick: rgba(30, 60, 45, 0.1);
-  --scope-label: rgba(30, 60, 45, 0.4);
-  --scope-ecg: rgba(22, 140, 74, 0.5);
-  --scope-ppg: rgba(192, 101, 36, 0.42);
-  --scope-imu: rgba(74, 84, 79, 0.28);
+  --trace: rgba(30, 60, 45, 0.08);
+  --trace-pad: rgba(30, 60, 45, 0.13);
+  --trace-body: rgba(30, 60, 45, 0.15);
+  --trace-label: rgba(30, 60, 45, 0.32);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   --btn-highlight: none;
   color-scheme: light;
@@ -102,15 +98,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .skip:focus { top: 16px; }
 
-/* Background monitor */
-.scope {
+/* Background circuit board */
+.circuit {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   /* full strength in the margins, quieter behind the reading column */
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.4) 16%, rgba(0, 0, 0, 0.4) 84%, #000 100%);
-  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.4) 16%, rgba(0, 0, 0, 0.4) 84%, #000 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.5) 16%, rgba(0, 0, 0, 0.5) 84%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.5) 16%, rgba(0, 0, 0, 0.5) 84%, #000 100%);
 }
 @media (max-width: 900px) {
-  .scope { -webkit-mask-image: none; mask-image: none; opacity: 0.55; }
+  .circuit { -webkit-mask-image: none; mask-image: none; opacity: 0.6; }
 }
 main, .footer { position: relative; z-index: 1; }
 
@@ -252,7 +248,7 @@ main, .footer { position: relative; z-index: 1; }
 .device-meta { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .device-port { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .console {
-  margin: 0; padding: 20px; min-height: 312px;
+  margin: 0; padding: 20px; min-height: 348px;
   font-size: 13px; line-height: 1.75; color: var(--text-2);
   white-space: pre-wrap; word-break: break-word;
   background: var(--bg-deep);
@@ -261,7 +257,7 @@ main, .footer { position: relative; z-index: 1; }
 .c-out { color: var(--text); }
 .c-live { display: block; margin-top: 8px; }
 .c-label { color: var(--muted); font-size: 11px; }
-.c-strip { display: block; width: 100%; height: 96px; margin: 8px 0 10px; }
+.c-strip { display: block; width: 100%; height: 112px; margin: 8px 0 10px; }
 .c-read { display: block; }
 .c-key { color: var(--accent-text); }
 .c-dim { color: var(--muted); }

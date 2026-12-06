@@ -2,10 +2,10 @@
 const portfolioData = {
   hero: {
     name: "Nainaiu Rakhaine",
-    role: "PhD student · University of North Texas",
-    tagline: "Embedded systems · On-device AI",
-    headline: "Embedded hardware, firmware and on-device AI, from schematic to working device",
-    summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers. My work spans robotics, IoT, wearable sensing and digital health.",
+    role: "Embedded systems engineer · PhD student at UNT",
+    tagline: "Hardware · Firmware · On-device AI",
+    headline: "Hardware, firmware and on-device AI, from schematic to working device",
+    summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers, across robotics, IoT and wearables. My current PhD research at the University of North Texas is in digital health.",
     image: "assets/images/me.png",
     academicCvUrl: "https://drive.google.com/file/d/1ikAex_odO75MeP2dYGRD7N0IP76JqhAZ/view",
     tabularCvUrl: "https://drive.google.com/file/d/1SkMiEn_hiyiDJmSUfWdsd_bt1iRRneUO/view",
@@ -15,9 +15,10 @@ const portfolioData = {
       { platform: "Google Scholar", icon: "scholar", url: "https://scholar.google.com/citations?user=U_HtJbQAAAAJ&hl=en" }
     ],
     terminal: [
-      { cmd: "whoami", out: "Nainaiu Rakhaine, PhD student at UNT" },
-      { cmd: "cat focus", out: "embedded systems · robotics · IoT · digital health" },
-      { cmd: "./stream --sensor ecg --infer on-device" }
+      { cmd: "whoami", out: "Nainaiu Rakhaine, embedded systems engineer" },
+      { cmd: "cat focus", out: "PCB design · firmware · RTOS · on-device AI" },
+      { cmd: "cat research", out: "digital health, PhD at University of North Texas" },
+      { cmd: "./probe --bus spi0 --decode" }
     ],
     stats: [
       { value: "8", label: "Publications" },
