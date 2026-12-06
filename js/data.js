@@ -20,12 +20,6 @@ const portfolioData = {
       { cmd: "cat research", out: "digital health, PhD at University of North Texas" },
       { cmd: "./probe --bus spi0 --decode" }
     ],
-    stats: [
-      { value: "8", label: "Publications" },
-      { value: "10", label: "Hardware projects" },
-      { value: "SAUVC", label: "Represented Bangladesh" },
-      { value: "200+", label: "Students trained in PCB design" }
-    ]
   },
   introduction: {
     title: "About",
@@ -49,11 +43,6 @@ const portfolioData = {
       icon: "activity",
       label: "TinyML & Edge Intelligence",
       description: "Deploying TinyML frameworks for low powered embedded devices (Microcontrollers) optimizing edge inference for sustainable monitoring.",
-    },
-    {
-      icon: "pen",
-      label: "Publications & Technical Writing",
-      description: "Authoring Q2 journal and IEEE conference papers while developing instructional PCB design content for academic and industry learners.",
     }
   ],
   experience: [
@@ -611,8 +600,7 @@ const portfolioData = {
   ],
   contact: {
     email: "nainaiu.rakhaine@gmail.com",
-    phone: "+8801605544977",
-    whatsapp: "+8801859844456",
+    whatsapp: "nai2urk",
     wechat: "wxid_57x0nku7hbpn22",
     linkedin: "https://www.linkedin.com/in/nainaiu-rakhaine/",
     location: "Denton, Texas"

@@ -36,8 +36,6 @@
   $('cvTabular').href = h.tabularCvUrl;
   $('heroSocials').innerHTML = h.socials.map(s =>
     `<a class="icon-btn" href="${s.url}" ${ext} aria-label="${s.platform}" title="${s.platform}">${icon(s.icon, 18)}</a>`).join('');
-  $('heroStats').innerHTML = h.stats.map(s =>
-    `<div class="stat"><span class="stat-v">${s.value}</span><span class="stat-l">${s.label}</span></div>`).join('');
 
   // Terminal: types a short session, then decodes a live SPI bus
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -356,8 +354,7 @@
     { icon: 'linkedin', label: 'LinkedIn', value: '/in/nainaiu-rakhaine', url: c.linkedin },
     { icon: 'github', label: 'GitHub', value: '@nainaiurk', url: 'https://github.com/nainaiurk' },
     { icon: 'scholar', label: 'Google Scholar', value: 'Publications', url: h.socials.find(s => s.icon === 'scholar').url },
-    { icon: 'phone', label: 'Phone', value: c.phone, url: `tel:${c.phone}` },
-    { icon: 'message', label: 'WhatsApp', value: c.whatsapp, url: `https://wa.me/${c.whatsapp.replace(/\+/g, '')}` },
+    { icon: 'message', label: 'WhatsApp', value: c.whatsapp },
     { icon: 'message', label: 'WeChat', value: c.wechat },
     { icon: 'pin', label: 'Based in', value: c.location }
   ];

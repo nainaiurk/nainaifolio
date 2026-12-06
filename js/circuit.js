@@ -23,7 +23,7 @@
   function readColors() {
     const s = getComputedStyle(document.documentElement);
     const v = n => s.getPropertyValue(n).trim();
-    colors = { trace: v('--trace'), hot: v('--trace-hot'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), probe: v('--probe'), pulse: v('--trace-hot'), signal: v('--signal') };
+    colors = { trace: v('--trace'), hot: v('--trace-hot'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), probe: v('--probe'), glow: v('--probe-glow'), pulse: v('--trace-hot'), signal: v('--signal') };
   }
 
   // ---------- footprints ----------
@@ -242,15 +242,25 @@
     const kk = 1 - Math.pow(0.000001, dt || 0.016);
     probe[0] += (sx - probe[0]) * kk; probe[1] += (sy - probe[1]) * kk;
     const [px, py] = probe;
-    ctx.strokeStyle = colors.probe; ctx.lineWidth = 1;
+    // soft copper light around the probe tip
+    const glow = ctx.createRadialGradient(px, py, 0, px, py, 120);
+    glow.addColorStop(0, colors.glow);
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(px - 120, py - 120, 240, 240);
+    ctx.save();
+    ctx.shadowColor = colors.hot; ctx.shadowBlur = 10;
+    ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(px - 10, py + 0.5); ctx.lineTo(px - 3, py + 0.5); ctx.moveTo(px + 3, py + 0.5); ctx.lineTo(px + 10, py + 0.5);
-    ctx.moveTo(px + 0.5, py - 10); ctx.lineTo(px + 0.5, py - 3); ctx.moveTo(px + 0.5, py + 3); ctx.lineTo(px + 0.5, py + 10);
+    ctx.moveTo(px - 14, py); ctx.lineTo(px - 4, py); ctx.moveTo(px + 4, py); ctx.lineTo(px + 14, py);
+    ctx.moveTo(px, py - 14); ctx.lineTo(px, py - 4); ctx.moveTo(px, py + 4); ctx.lineTo(px, py + 14);
     ctx.stroke();
+    ctx.beginPath(); ctx.arc(px, py, 1.75, 0, Math.PI * 2); ctx.fillStyle = colors.hot; ctx.fill();
+    ctx.restore();
     ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
     ctx.fillStyle = colors.probe;
     const mm = v => (v / GRID * 1.27).toFixed(2); // 24px grid = 50 mil pitch
-    ctx.fillText(`x ${mm(sx)}  y ${mm(sy)} mm`, px + 14, py + 18);
+    ctx.fillText(`x ${mm(sx)}  y ${mm(sy)} mm`, px + 16, py + 20);
   }
 
   function burst(x, y) {
