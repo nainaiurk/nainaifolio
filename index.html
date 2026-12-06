@@ -5,26 +5,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Nainaiu Rakhaine | Embedded Systems, PhD Student at UNT</title>
+  <title>Nainaiu Rakhaine | Embedded Systems and Digital Health</title>
   <meta name="description"
-    content="Nainaiu Rakhaine, PhD student at the University of North Texas and research assistant in the Health Embedded AI Lab. Embedded hardware, PCB design, Zephyr and FreeRTOS firmware, and TinyML for wearable sensing.">
+    content="Nainaiu Rakhaine, PhD student at the University of North Texas. Embedded systems for digital health: wearable sensing, biosignal acquisition, PCB design, firmware and on-device AI.">
   <meta name="keywords"
-    content="Nainaiu Rakhaine, Nainaiu, NainaiuRk, Embedded Systems, PhD, University of North Texas, UNT, Health Embedded AI Lab, PCB Design, Zephyr RTOS, FreeRTOS, TinyML, STM32, ESP32, Wearable Sensing, IoT">
+    content="Nainaiu Rakhaine, Nainaiu, NainaiuRk, Embedded Systems, Digital Health, Embedded AI, TinyML, PhD, University of North Texas, UNT, PCB Design, Firmware, STM32, ESP32, Wearable Sensing, Biosignals, IoT">
   <meta name="author" content="Nainaiu Rakhaine">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://nainaiurk.dev/">
 
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://nainaiurk.dev/">
-  <meta property="og:title" content="Nainaiu Rakhaine | Embedded Systems, PhD Student at UNT">
+  <meta property="og:title" content="Nainaiu Rakhaine | Embedded Systems and Digital Health">
   <meta property="og:description"
-    content="Embedded hardware and firmware for wearable sensing and edge AI. PhD student at the University of North Texas, Health Embedded AI Lab.">
+    content="Embedded systems for digital health, with AI that runs on the device. PhD student at the University of North Texas.">
   <meta property="og:image" content="https://nainaiurk.dev/assets/images/me.png">
   <meta property="og:site_name" content="Nainaiu Rakhaine">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Nainaiu Rakhaine | Embedded Systems, PhD Student at UNT">
+  <meta name="twitter:title" content="Nainaiu Rakhaine | Embedded Systems and Digital Health">
   <meta name="twitter:description"
-    content="Embedded hardware and firmware for wearable sensing and edge AI. PhD student at the University of North Texas, Health Embedded AI Lab.">
+    content="Embedded systems for digital health, with AI that runs on the device. PhD student at the University of North Texas.">
   <meta name="twitter:image" content="https://nainaiurk.dev/assets/images/me.png">
   <meta name="google-site-verification" content="Ji8mYBFvZF6vSjjddq-aq4ezAymcT9BB09dGeZCkAkA">
 
@@ -47,7 +47,7 @@
 </head>
 
 <body>
-  <canvas id="circuit" class="circuit" aria-hidden="true"></canvas>
+  <canvas id="scope" class="scope" aria-hidden="true"></canvas>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="nav" id="nav">
@@ -77,7 +77,8 @@
       <div class="wrap hero-grid">
         <div class="hero-text" data-reveal>
           <p class="eyebrow"><span class="led" aria-hidden="true"></span><span id="heroRole"></span></p>
-          <h1 id="heroHeadline"></h1>
+          <h1 id="heroName"></h1>
+          <p class="hero-lead" id="heroHeadline"></p>
           <p class="hero-sub" id="heroSummary"></p>
           <div class="hero-actions">
             <div class="menu-wrap" id="cvWrap">
@@ -98,12 +99,12 @@
           <div class="device-head">
             <img id="heroImage" class="avatar" alt="Nainaiu Rakhaine" width="40" height="40">
             <div>
-              <div class="device-name" id="heroName"></div>
+              <div class="device-name mono" id="heroHandle"></div>
               <div class="device-meta" id="heroLab"></div>
             </div>
-            <span class="device-port mono">uart0 · 115200</span>
+            <span class="device-port mono">ttyACM0 · 115200</span>
           </div>
-          <pre class="console mono" id="console" aria-label="Summary"></pre>
+          <pre class="console mono" id="console" aria-label="Terminal session showing a live ECG stream"></pre>
         </div>
       </div>
 
@@ -266,7 +267,7 @@
     "name": "Nainaiu Rakhaine",
     "url": "https://nainaiurk.dev/",
     "image": "https://nainaiurk.dev/assets/images/me.png",
-    "jobTitle": "PhD Student and Research Assistant",
+    "jobTitle": "PhD Student, Embedded Systems and Digital Health",
     "affiliation": {
       "@type": "CollegeOrUniversity",
       "name": "University of North Texas"
@@ -286,12 +287,12 @@
       "https://github.com/nainaiurk",
       "https://scholar.google.com/citations?user=U_HtJbQAAAAJ&hl=en"
     ],
-    "knowsAbout": ["Embedded Systems", "PCB Design", "Zephyr RTOS", "FreeRTOS", "TinyML", "Wearable Sensing", "STM32", "ESP32", "IoT"]
+    "knowsAbout": ["Embedded Systems", "Digital Health", "Embedded AI", "PCB Design", "FreeRTOS", "TinyML", "Wearable Sensing", "STM32", "ESP32", "IoT"]
   }
   </script>
   <script src="js/data.js"></script>
   <script src="js/icons.js"></script>
-  <script src="js/circuit.js"></script>
+  <script src="js/scope.js"></script>
   <script src="js/main.js"></script>
 </body>
 

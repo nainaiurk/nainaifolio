@@ -29,7 +29,8 @@
   $('heroHeadline').textContent = h.headline;
   $('heroSummary').textContent = h.summary;
   $('heroName').textContent = h.name;
-  $('heroLab').textContent = h.lab;
+  $('heroHandle').textContent = 'nainaiurk@bench';
+  $('heroLab').textContent = h.tagline;
   $('heroImage').src = h.image;
   $('cvAcademic').href = h.academicCvUrl;
   $('cvTabular').href = h.tabularCvUrl;
@@ -38,30 +39,124 @@
   $('heroStats').innerHTML = h.stats.map(s =>
     `<div class="stat"><span class="stat-v">${s.value}</span><span class="stat-l">${s.label}</span></div>`).join('');
 
-  // Serial console: boot log typed out once
-  const con = $('console');
+  // Terminal: types a short session, then streams a live ECG strip
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const stamp = i => `[00:00:00.${String(4 + i * 7).padStart(3, '0')}]`;
-  const lines = h.bootLog.map((l, i) => i === 0 ? l : `${stamp(i)} ${l}`);
-  function renderLine(l) {
-    if (l.startsWith('***')) return `<span class="c-boot">${l}</span>`;
-    const m = l.match(/^(\[[^\]]+\]) (\S+)(\s+)(.*)$/);
-    return m ? `<span class="c-ts">${m[1]}</span> <span class="c-key">${m[2]}</span>${m[3]}${m[4]}` : l;
-  }
-  const prompt = '<span class="c-prompt">uart:~$ </span><span class="cursor"></span>';
-  if (reduce) {
-    con.innerHTML = lines.map(renderLine).join('\n') + '\n' + prompt;
-  } else {
-    let i = 0;
-    con.innerHTML = prompt;
-    const tick = () => {
-      if (i >= lines.length) return;
-      i++;
-      con.innerHTML = lines.slice(0, i).map(renderLine).join('\n') + '\n' + prompt;
-      setTimeout(tick, i === 1 ? 420 : 160 + Math.random() * 140);
+  const con = $('console');
+  const PS = '<span class="c-prompt">$</span> ';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  const ecg = (() => {
+    const g = (x, m, s) => Math.exp(-0.5 * ((x - m) / s) ** 2);
+    const wave = f => 0.12 * g(f, 0.16, 0.025) - 0.14 * g(f, 0.355, 0.009) + 1.0 * g(f, 0.38, 0.011)
+      - 0.26 * g(f, 0.405, 0.01) + 0.28 * g(f, 0.62, 0.045);
+    let phase = 0.5, period = 0.82, hr = 73, onBeat = null;
+    return {
+      get hr() { return hr; },
+      set onBeat(fn) { onBeat = fn; },
+      // one sample = dt seconds; keeps the extreme of sub-samples so the R spike is never skipped
+      next(dt) {
+        let best = 0;
+        for (let k = 0; k < 8; k++) {
+          const prev = phase;
+          phase += dt / 8 / period;
+          if (prev < 0.38 && phase >= 0.38 && onBeat) onBeat();
+          if (phase >= 1) {
+            phase -= 1;
+            period = 0.74 + Math.random() * 0.14;
+            hr = Math.round(60 / period);
+          }
+          const v = wave(phase) + (Math.random() - 0.5) * 0.02;
+          if (Math.abs(v) > Math.abs(best)) best = v;
+        }
+        return best;
+      }
     };
-    setTimeout(tick, 500);
+  })();
+
+  function startStream(host) {
+    const DT = 1 / 120;            // seconds per sample
+    const SPAN = 3.2;              // seconds shown across the strip
+    host.innerHTML = `<span class="c-label">ch1 ecg · lead II · demo signal</span><canvas class="c-strip" height="96"></canvas><span class="c-read"></span>`;
+    const cv = host.querySelector('canvas'), readEl = host.querySelector('.c-read');
+    const c2 = cv.getContext('2d');
+    const css = getComputedStyle(document.documentElement);
+    let W = 0, H = 96, dpr = 1, N = 0, buf = [];
+    const size = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = cv.clientWidth; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      N = Math.round(SPAN / DT);
+      while (buf.length < N) buf.unshift(ecg.next(DT));
+    };
+    let beat = 0;
+    ecg.onBeat = () => { beat = performance.now(); };
+    const draw = () => {
+      const sig = css.getPropertyValue('--signal').trim();
+      const dim = css.getPropertyValue('--line').trim();
+      c2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c2.clearRect(0, 0, W, H);
+      // dotted 5 mm grid, like ECG paper
+      c2.fillStyle = dim;
+      for (let gx = 0; gx < W; gx += 16) for (let gy = 8; gy < H; gy += 16) c2.fillRect(gx, gy, 1, 1);
+      const data = buf.slice(-N);
+      const lo = -0.35, hi = 1.08, pad = 6;
+      const yOf = v => pad + (hi - v) / (hi - lo) * (H - pad * 2);
+      c2.lineWidth = 1.5; c2.lineJoin = 'round'; c2.strokeStyle = sig;
+      c2.beginPath();
+      data.forEach((v, i) => { const px = i / (N - 1) * W; i ? c2.lineTo(px, yOf(v)) : c2.moveTo(px, yOf(v)); });
+      c2.stroke();
+      // fade the oldest part of the trace
+      const grad = c2.createLinearGradient(0, 0, W * 0.25, 0);
+      grad.addColorStop(0, getComputedStyle(con).backgroundColor);
+      grad.addColorStop(1, 'transparent');
+      c2.fillStyle = grad; c2.fillRect(0, 0, W * 0.25, H);
+      c2.fillStyle = sig;
+      c2.beginPath(); c2.arc(W - 2, yOf(data[data.length - 1]), 2.5, 0, Math.PI * 2); c2.fill();
+      const on = performance.now() - beat < 160;
+      readEl.innerHTML = `<span class="c-key">hr</span> ${String(ecg.hr).padStart(3, ' ')} bpm  <span class="c-beat${on ? ' on' : ''}">●</span>  <span class="c-key">rhythm</span> normal  <span class="c-dim">inference on-device</span>`;
+    };
+    size();
+    if (reduce) { draw(); return; }
+    let visible = true, raf = 0, acc = 0, last = 0;
+    const loop = now => {
+      acc += Math.min(now - (last || now), 100) / 1000; last = now;
+      while (acc >= DT) { buf.push(ecg.next(DT)); acc -= DT; }
+      if (buf.length > N * 2) buf = buf.slice(-N);
+      draw();
+      raf = requestAnimationFrame(loop);
+    };
+    const run = () => { cancelAnimationFrame(raf); last = 0; if (visible && !document.hidden) raf = requestAnimationFrame(loop); };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(host);
+    document.addEventListener('visibilitychange', run);
+    window.addEventListener('resize', () => { size(); draw(); });
+    window.addEventListener('themechange', draw);
+    run();
   }
+
+  async function playTerminal() {
+    const session = document.createElement('span');
+    const live = document.createElement('span');
+    live.className = 'c-live';
+    con.append(session, live);
+    let html = '';
+    const cursor = '<span class="cursor"></span>';
+    for (const step of h.terminal) {
+      if (reduce) {
+        html += PS + step.cmd + '\n' + (step.out ? `<span class="c-out">${step.out}</span>\n` : '');
+        continue;
+      }
+      for (let i = 1; i <= step.cmd.length; i++) {
+        session.innerHTML = html + PS + step.cmd.slice(0, i) + cursor;
+        await sleep(28 + Math.random() * 40);
+      }
+      html += PS + step.cmd + '\n';
+      session.innerHTML = html + cursor;
+      await sleep(260);
+      if (step.out) { html += `<span class="c-out">${step.out}</span>\n`; session.innerHTML = html + cursor; await sleep(420); }
+    }
+    session.innerHTML = html;
+    startStream(live);
+  }
+  playTerminal();
 
   // About
   $('aboutText').innerHTML = d.introduction.paragraphs.map(p => `<p>${p}</p>`).join('');

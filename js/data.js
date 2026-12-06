@@ -3,9 +3,9 @@ const portfolioData = {
   hero: {
     name: "Nainaiu Rakhaine",
     role: "PhD student · University of North Texas",
-    lab: "Health Embedded AI Lab · UNT",
-    headline: "Embedded hardware and firmware for wearable sensing and edge AI",
-    summary: "PhD student at the University of North Texas and research assistant in the Health Embedded AI Lab. I design PCBs, write firmware on Zephyr and FreeRTOS, and deploy TinyML on microcontrollers, from schematic to working device.",
+    tagline: "Embedded systems · Digital health",
+    headline: "Embedded systems for digital health, with AI that runs on the device",
+    summary: "I design the hardware, write the firmware and fit machine learning onto low-power microcontrollers for wearable sensing and biosignal acquisition, from schematic to working device.",
     image: "assets/images/me.png",
     academicCvUrl: "https://drive.google.com/file/d/1ikAex_odO75MeP2dYGRD7N0IP76JqhAZ/view",
     tabularCvUrl: "https://drive.google.com/file/d/1SkMiEn_hiyiDJmSUfWdsd_bt1iRRneUO/view",
@@ -14,15 +14,10 @@ const portfolioData = {
       { platform: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/nainaiu-rakhaine" },
       { platform: "Google Scholar", icon: "scholar", url: "https://scholar.google.com/citations?user=U_HtJbQAAAAJ&hl=en" }
     ],
-    bootLog: [
-      "*** Booting Zephyr OS ***",
-      "role   PhD student, UNT",
-      "lab    Health Embedded AI Lab, RA",
-      "focus  wearables, biosignals, TinyML",
-      "mcu    STM32, ESP32, RP2040",
-      "rtos   Zephyr (contributor), FreeRTOS",
-      "pubs   7 conference, 1 journal",
-      "hw     10 projects, 20+ boards built"
+    terminal: [
+      { cmd: "whoami", out: "Nainaiu Rakhaine, PhD student at UNT" },
+      { cmd: "cat focus", out: "embedded systems · digital health · on-device AI" },
+      { cmd: "./stream --sensor ecg --infer on-device" }
     ],
     stats: [
       { value: "8", label: "Publications" },
