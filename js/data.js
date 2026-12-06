@@ -2,7 +2,7 @@
 const portfolioData = {
   hero: {
     name: "Nainaiu Rakhaine",
-    role: "Embedded systems engineer · PhD student at UNT",
+    role: "Embedded systems engineer · PhD student at UNT CSE",
     tagline: "Hardware · Firmware · On-device AI",
     headline: "Hardware, firmware and on-device AI, from schematic to working device",
     summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers, across robotics, IoT and wearables. I'm a PhD student in Computer Science and Engineering at the University of North Texas, researching digital health.",

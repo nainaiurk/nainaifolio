@@ -557,7 +557,7 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
 }
 
 @media (max-width: 640px) {
-  .eyebrow { font-size: 11px; gap: 8px; padding: 6px 10px 6px 8px; }
+  .eyebrow { font-size: 10.5px; gap: 6px; padding: 6px 8px; white-space: nowrap; }
   .about .portrait { max-width: 240px; }
   .prose p { font-size: 15px; line-height: 1.6; }
   .prose p + p { margin-top: 12px; }
