@@ -280,28 +280,42 @@
     bot = { x, y, a: 0, path: mkPath(t.poly, t), d: 0, onLine: true, blink: 0, target: null };
     const [nx, ny] = pointAt(bot.path, 4); bot.a = Math.atan2(ny - y, nx - x);
   }
+  // at the end of a trace: turn onto a trace that touches this point (a junction),
+  // heading toward the click or cursor if there is one; with no junction, U-turn
   function botNext() {
     const goal = bot.target || pointer;
-    let best = null, bestScore = Infinity, rev = false;
+    if (bot.target && Math.hypot(bot.target[0] - bot.x, bot.target[1] - bot.y) < GRID * 3) bot.target = null;
+    const opts = [];
+    const add = (poly, t) => {
+      const path = mkPath(poly, t);
+      if (path.length < GRID * 2) return;
+      const [fx, fy] = poly[poly.length - 1];
+      const off = fx < 12 || fy < 12 || fx > w - 12 || fy > h - 12 ? 300 : 0;
+      const score = (goal ? Math.hypot(fx - goal[0], fy - goal[1]) : -path.length * 0.5 + Math.random() * 120) + off;
+      opts.push({ path, score });
+    };
     for (const t of traces) {
       if (t === bot.path.trace) continue;
-      for (const end of [0, 1]) {
-        const [ex, ey] = end ? t.poly[t.poly.length - 1] : t.poly[0];
-        const hop = Math.hypot(ex - bot.x, ey - bot.y);
-        if (hop > (goal ? 420 : 150)) continue;
-        const [fx, fy] = end ? t.poly[0] : t.poly[t.poly.length - 1];
-        const off = fx < 8 || fy < 8 || fx > w - 8 || fy > h - 8 ? 400 : 0;
-        const score = goal ? hop * 0.4 + Math.hypot(fx - goal[0], fy - goal[1]) : hop + Math.random() * 80;
-        if (score + off < bestScore) { bestScore = score + off; best = t; rev = !!end; }
+      if (Math.max(t.box[0] - bot.x, 0, bot.x - t.box[2], t.box[1] - bot.y, bot.y - t.box[3]) > GRID * 1.6) continue;
+      for (let i = 0; i < t.poly.length - 1; i++) {
+        const a = t.poly[i], b = t.poly[i + 1], dx = b[0] - a[0], dy = b[1] - a[1];
+        const k = Math.max(0, Math.min(1, ((bot.x - a[0]) * dx + (bot.y - a[1]) * dy) / (dx * dx + dy * dy)));
+        const p = [a[0] + dx * k, a[1] + dy * k];
+        if (Math.hypot(p[0] - bot.x, p[1] - bot.y) > GRID * 1.6) continue;
+        add([p, ...t.poly.slice(i + 1)], t);
+        add([p, ...t.poly.slice(0, i + 1).reverse()], t);
       }
     }
-    if (bot.target && Math.hypot(bot.target[0] - bot.x, bot.target[1] - bot.y) < GRID * 2) bot.target = null;
-    if (!best) { botReset(); return; }
-    const poly = rev ? best.poly.slice().reverse() : best.poly;
-    // drive off the line to the next trace, then follow it
-    bot.path = mkPath([[bot.x, bot.y], poly[0]], null);
-    bot.path.then = mkPath(poly, best);
-    bot.d = 0; bot.onLine = false;
+    let next;
+    if (opts.length) next = opts.sort((x, y) => x.score - y.score)[0].path;
+    else next = mkPath(bot.path.poly.slice().reverse(), bot.path.trace); // dead end: turn around
+    const [sx, sy] = next.poly[0];
+    if (Math.hypot(sx - bot.x, sy - bot.y) > 1) {
+      // a short hop across the junction pad, then onto the new line
+      bot.path = mkPath([[bot.x, bot.y], [sx, sy]], null);
+      bot.path.then = next; bot.onLine = false;
+    } else { bot.path = next; bot.onLine = true; }
+    bot.d = 0;
   }
   function botStep(dt) {
     if (!bot) return;
@@ -439,7 +453,7 @@
   window.addEventListener('pointerdown', e => {
     // clicks on links, buttons and text fields belong to the page, not the board
     if (e.target.closest('a, button, input, textarea, select, dialog, [role="menu"]')) return;
-    if (!reduce.matches) { burst(e.clientX, e.clientY); if (bot) { bot.target = [e.clientX, e.clientY]; if (bot.onLine) botNext(); } }
+    if (!reduce.matches) { burst(e.clientX, e.clientY); if (bot) bot.target = [e.clientX, e.clientY]; }
   });
   document.addEventListener('mouseleave', () => { pointer = null; });
   document.addEventListener('visibilitychange', start);
