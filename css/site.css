@@ -295,7 +295,9 @@ main, .footer { position: relative; z-index: 1; }
 .prose p + p { margin-top: 16px; }
 .prose p:first-child { color: var(--text); }
 
-.portrait { margin: 32px 0 0; }
+.about { align-items: center; }
+.about .section-head { margin-bottom: 24px; }
+.portrait { margin: 0; }
 .portrait img {
   width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%;
   border-radius: var(--r-card); border: 1px solid var(--line-strong); background: var(--raised);
@@ -517,6 +519,7 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .split { grid-template-columns: 1fr; gap: 32px; }
   .split > .section-head { position: static; }
   .portrait { max-width: 320px; }
+  .about { align-items: start; }
   .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

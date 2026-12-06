@@ -24,8 +24,9 @@ const portfolioData = {
   introduction: {
     title: "About",
     paragraphs: [
-      "I am an Electrical and Electronics Engineering graduate focused on embedded systems and electronics design. My work includes microcontroller-based systems, custom PCBA development, and applied projects in IoT and intelligent sensing.",
-      "My research interests center on wearable and human-centered embedded systems, including wearable sensing, biosignal acquisition, and low-power embedded intelligence. I aim to contribute to research and development that bridges embedded hardware with real-world human applications."
+      "I'm an embedded systems engineer and a PhD student at the University of North Texas. I work across the whole device: schematic and PCB layout, firmware on bare metal and RTOS, and machine learning small enough to run on a microcontroller.",
+      "Before UNT I studied Electrical and Electronic Engineering at SUST, led embedded development for an autonomous electric vehicle, built the control electronics for an underwater robot selected for the Singapore AUV Challenge, and wrote PCB and PCBA design guides as an electronics engineer at JLCPCB. I also contribute to open source, including Zephyr RTOS.",
+      "My current research is in digital health: wearable sensing, biosignal acquisition and low-power on-device intelligence."
     ]
   },
   expertiseAreas: [
