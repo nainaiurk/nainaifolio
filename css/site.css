@@ -559,11 +559,22 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .eyebrow { font-size: 11px; gap: 8px; padding: 6px 10px 6px 8px; }
   .about .portrait { max-width: 240px; }
   .wrap, .nav-inner { padding: 0 20px; }
-  .hero { padding-top: calc(var(--nav-h) + 40px); }
-  .hero h1 { font-size: 44px; }
-  .hero-lead { font-size: 21px; }
-  .hero-sub { font-size: 16px; }
-  .console { min-height: 0; font-size: 12px; padding: 16px; }
+  .hero { padding: calc(var(--nav-h) + 28px) 0 40px; gap: 32px; }
+  .hero-grid { gap: 32px; }
+  .hero h1 { margin-top: 16px; font-size: 40px; }
+  .hero-lead { margin-top: 12px; font-size: 18px; line-height: 1.35; }
+  .hero-sub { margin-top: 12px; font-size: 15px; line-height: 1.6; }
+  .hero-actions { margin-top: 24px; gap: 8px; }
+  .hero-actions .btn { height: 40px; padding: 0 14px; font-size: 14px; }
+  .socials { margin-top: 12px; gap: 6px; }
+  .social { height: 32px; padding: 0 10px 0 8px; font-size: 13px; gap: 6px; }
+  .social .ic:last-child { display: none; }
+  .device-head { padding: 12px 14px; gap: 10px; }
+  .avatar { width: 32px; height: 32px; }
+  .device-name { font-size: 13px; }
+  .device-meta { font-size: 12px; }
+  .console { min-height: 292px; font-size: 11px; line-height: 1.6; padding: 12px 14px; }
+  .c-strip { margin: 4px 0 6px; }
   .device-port { display: none; }
   .section { padding: 48px 0; }
   .section-head h2 { font-size: 28px; }
