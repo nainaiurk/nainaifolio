@@ -31,18 +31,18 @@ const portfolioData = {
   expertiseAreas: [
     {
       icon: "cpu",
-      label: "Embedded Systems & IoT",
-      description: "Can design System on Chip(SoC) devices using compact PCB design. Integrate low-power ESP32, STM32 and nRF52 platforms, IoT pipelines and resilient data acquisition into ready autonomous systems.",
+      label: "Embedded systems & IoT",
+      description: "Custom boards around ESP32, STM32 and nRF52, with firmware, wireless links and reliable data logging"
     },
     {
       icon: "bot",
-      label: "Robotics Systems",
-      description: "Integrated perception, control, and hardware stacks for Autonomous Ground Vehicle and AUV teams, delivering reliable robotics modules at scale.",
+      label: "Robotics",
+      description: "Control electronics and firmware for autonomous ground and underwater vehicles"
     },
     {
       icon: "activity",
-      label: "TinyML & Edge Intelligence",
-      description: "Deploying TinyML frameworks for low powered embedded devices (Microcontrollers) optimizing edge inference for sustainable monitoring.",
+      label: "TinyML & edge AI",
+      description: "Training and deploying small models on microcontrollers under tight memory and power budgets"
     }
   ],
   experience: [
@@ -174,7 +174,7 @@ const portfolioData = {
       { label: "MQTT", level: 0.85 },
       { label: "LoRa", level: 0.75 },
       { label: "BLE", level: 0.8 },
-      { label: "WiFi", level: 0.88 },
+      { label: "Wi-Fi", level: 0.88 },
       { label: "GSM", level: 0.7 }
     ],
     "Programming Languages": [
@@ -190,7 +190,7 @@ const portfolioData = {
       { label: "FreeCAD", level: 0.65 }
     ],
     "Simulation & Analysis": [
-      { label: "LTSpice", level: 0.8 },
+      { label: "LTspice", level: 0.8 },
       { label: "Proteus", level: 0.75 },
       { label: "MATLAB Simulink", level: 0.7 }
     ],
@@ -202,7 +202,7 @@ const portfolioData = {
   projects: [
     {
       title: "ESP32 Multi-WiFi Provision Library",
-      subtitle: "Open Source Arduino/PlatformIO Library",
+      subtitle: "Arduino and PlatformIO library for multi-network provisioning",
       remark: "Published",
       imageUrl: "https://raw.githubusercontent.com/nainaiurk/ESP32MultiWiFiProvision/main/docs/strongest.gif",
       images: [
@@ -224,7 +224,7 @@ const portfolioData = {
     },
     {
       title: "TinyML Motor Fault Detection",
-      subtitle: "Undergraduate Thesis (TinyML on MCU)",
+      subtitle: "On-device fault detection for induction motors, undergraduate thesis",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/1eEfWUCyVWYl83sLXorKyXWMe5lDpqyGy",
       description: "Developed a TinyML-based fault detection pipeline for induction motors, optimized for deployment on a low-power microcontroller. Focused on reliable sensing, feature extraction, and on-device inference under tight memory and latency constraints.",
@@ -247,7 +247,7 @@ const portfolioData = {
     },
     {
       title: "DataLogger Development Board",
-      subtitle: "Custom Microcontroller board for Embedded Systems Data Logging",
+      subtitle: "ESP32-S3 board with USB-C, LiPo charging and sensor headers",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/1ZLJ4FenmNw7xBQ2KcebhDvJ7IKtYkqLz",
       videoUrl: "https://youtu.be/jr4CWijJ-Eg",
@@ -255,7 +255,7 @@ const portfolioData = {
         "https://lh3.googleusercontent.com/d/1DHiWQ0QCrDt-Ip1dpCJ3VHyci0F2l0mB",
         "https://lh3.googleusercontent.com/d/1ZLJ4FenmNw7xBQ2KcebhDvJ7IKtYkqLz"
       ],
-      description: "Designed a compact microcontroller development board optimized for low-power IoT nodes. Features USB-C power, multiple sensor headers, and an onboard LiPo charger.",
+      description: "Designed a compact ESP32-S3 development board for low-power IoT nodes. Features USB-C power, multiple sensor headers, and an onboard LiPo charger.",
       achievements: [
         "Designed for University Embedded System Lab",
         "Now Used in Research Projects by Students",
@@ -264,8 +264,8 @@ const portfolioData = {
     },
     {
       title: "RFID Datalogger Device",
-      subtitle: "Portable, Battery-Powered RFID Data Logger (In progress)",
-      remark: "Firmware Development Ongoing",
+      subtitle: "Battery-powered RFID logger with on-device display",
+      remark: "In progress",
       imageUrl: "https://lh3.googleusercontent.com/d/1-7Us-myc8hNuLPDaTPjbiEWB-XVdD4ET",
       images: [
         "https://lh3.googleusercontent.com/d/1auQpELNQ5b7MxcK8QNtPiTgQG-nd0JsT",
@@ -283,8 +283,8 @@ const portfolioData = {
     },
     {
       title: "Mini PCB Drone",
-      subtitle: "Design and Development of Drones",
-      remark: "Firmware Development Ongoing",
+      subtitle: "ESP32-S3 flight controller PCB with camera streaming",
+      remark: "In progress",
       imageUrl: "https://lh3.googleusercontent.com/d/1ZGET_Cgg8Q7w8fFHS2KSjtu5pL10Ac0n",
       documentationUrl: "https://oshwlab.com/nainaiu.rakhaine/mini-cam-drone",
       images: [
@@ -300,7 +300,7 @@ const portfolioData = {
     },
     {
       title: "AUV (Autonomous Underwater Vehicle)",
-      subtitle: "Design of Autonomous Underwater Vehicles",
+      subtitle: "Control PCB and firmware for 8 thrusters, SAUVC 2025",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/17k_B7jW6sctCruOGskNbcYMYGdAdsqpm",
       documentationUrl: "https://github.com/Ad-Deen/AUV-project-Electrical-stack",
@@ -324,7 +324,7 @@ const portfolioData = {
     },
     {
       title: "Autonomous Electric Vehicle",
-      subtitle: "Autonomous Electric Vehicle Development",
+      subtitle: "ESP32 control PCB with a Jetson Nano vision link",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/1k6QtMApX3K8wAaliOeSCscVVR5ehiB6n",
       documentationUrl: "https://github.com/nainaiurk/Automama-EV-Control-Stack",
@@ -345,7 +345,7 @@ const portfolioData = {
     },
     {
       title: "Line Follower Robot",
-      subtitle: "Robotics and Automation",
+      subtitle: "PID line following and maze solving with on-board UI",
       remark: "Completed",
       videoUrl: "https://youtube.com/shorts/rPUJ0Eg7dRk?feature=share",
       imageUrl: "https://lh3.googleusercontent.com/d/1El3XLctS9-nG9rraRLEJBJYZ8xDBIKwV",
@@ -356,7 +356,7 @@ const portfolioData = {
         "https://lh3.googleusercontent.com/d/1El3XLctS9-nG9rraRLEJBJYZ8xDBIKwV",
         "https://lh3.googleusercontent.com/d/1pUzoBY_iNMhSWWmGliyEzNUFZJOnjkr4",
       ],
-      description: "Advanced Line Follower Robot with multi-modal operation, PID-based high-speed line following and maze navigation. Includes an interactive display for on-the-fly mode selection and telemetry.",
+      description: "Line follower robot with multi-modal operation, PID-based high-speed line following and maze navigation. Includes an interactive display for on-the-fly mode selection and telemetry.",
       achievements: [
         "Developed high-speed PID control and maze navigation modes",
         "Interactive mode selection UI for runtime tuning"
@@ -365,7 +365,7 @@ const portfolioData = {
     },
     {
       title: "LoRa Messenger",
-      subtitle: "Long Range Communication Project",
+      subtitle: "Long-range messaging device, nearly 5 km in field trials",
       remark: "Completed",
       imageUrl: "https://lh3.googleusercontent.com/d/1ZNiOikXJjXsQHgfMWLwObXjfePd-1bqE",
       documentationUrl: "https://github.com/nainaiurk/LoRa-Messenger",
@@ -381,8 +381,8 @@ const portfolioData = {
     },
     {
       title: "Interactive Display Board",
-      subtitle: "ESP32 + P10 Display (MQTT + OTA)",
-      remark: "In Market",
+      subtitle: "ESP32 and P10 LED matrix with MQTT and OTA updates",
+      remark: "In market",
       imageUrl: "https://lh3.googleusercontent.com/d/1LMHKhn9_kykl6dnVA2s4hDjtcp72xx6C",
       images: [
         "https://lh3.googleusercontent.com/d/1-p4XnGUPoDS9tEa9_qHmJrlshT7_M026",
@@ -479,14 +479,15 @@ const portfolioData = {
   },
   leadership: [
     {
-      title: "President, RoboSUST – Volunteering Robotics Club of University",
-      organization: "RoboSUST",
+      title: "President, RoboSUST",
+      organization: "University robotics club",
       logo: "assets/images/robosust_logo.jpg",
       titleUrl: "https://drive.google.com/file/d/1gCTBNZSm8fb7HOHJ3zn9KoBJc8fmNhnI/view?usp=sharing",
       period: "Mar 2023 – June 2025",
       location: "SUST, Sylhet",
       highlights: [
-        "Led 60+ members to organize 4 national robotics workshops (300+ students, 15 universities), co-hosted SUST Inter-University Robotics Competition (50+ teams), and organized inter-university project showcase competition.",
+        "Led 60+ members to organize 4 national robotics workshops for 300+ students from 15 universities.",
+        "Co-hosted the SUST Inter-University Robotics Competition (50+ teams) and organized an inter-university project showcase.",
         "Conducted 2 school outreach workshops teaching robotics to 100+ secondary students across Bangladesh.",
         "Mentored 3 teams to podium finishes including 1st place at Auto Grand Prix Tech Fest 2024."
       ]
