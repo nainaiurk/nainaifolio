@@ -1,6 +1,7 @@
 // Animated PCB background: a routed board behind the whole page.
 // Component footprints (QFP and SOIC chips, headers, passives) with silkscreen
 // designators; traces fan out from their pins and signal pulses travel along them.
+// A small line-follower robot drives the traces; click the board to send it somewhere.
 (function () {
   const canvas = document.getElementById('circuit');
   if (!canvas) return;
@@ -23,7 +24,7 @@
   function readColors() {
     const s = getComputedStyle(document.documentElement);
     const v = n => s.getPropertyValue(n).trim();
-    colors = { trace: v('--trace'), hot: v('--trace-hot'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), probe: v('--probe'), glow: v('--probe-glow'), pulse: v('--trace-hot'), signal: v('--signal') };
+    colors = { trace: v('--trace'), hot: v('--trace-hot'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), probe: v('--probe'), glow: v('--probe-glow'), pulse: v('--trace-hot'), signal: v('--signal'), bg: v('--bg') };
   }
 
   // ---------- footprints ----------
@@ -115,6 +116,7 @@
       const t = route(randInt(0, cols), randInt(0, rows), randInt(0, 3) * 2, 4);
       if (t) traces.push(t);
     }
+    botReset();
     drawStatic();
   }
 
@@ -271,6 +273,105 @@
     if (best) best.heat = 1;
   }
 
+
+  // ---------- line-follower robot: drives the traces, hunts for the next one at each via ----------
+  let bot = null;
+  const BOT_SPEED = 54, BOT_TURN = 5;
+  function polyLen(poly) { let l = 0; for (let i = 1; i < poly.length; i++) l += Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]); return l; }
+  function mkPath(poly, trace) { return { poly, segLen: poly.slice(1).map((q, i) => Math.hypot(q[0] - poly[i][0], q[1] - poly[i][1])), length: polyLen(poly), trace }; }
+  function botReset() {
+    if (!traces.length) { bot = null; return; }
+    const pool = traces.filter(t => t.length > GRID * 6 && t.poly[0][0] > 40 && t.poly[0][0] < w - 40);
+    const t = pick(pool.length ? pool : traces);
+    const [x, y] = t.poly[0];
+    bot = { x, y, a: 0, path: mkPath(t.poly, t), d: 0, onLine: true, blink: 0, target: null };
+    const [nx, ny] = pointAt(bot.path, 4); bot.a = Math.atan2(ny - y, nx - x);
+  }
+  function botNext() {
+    const goal = bot.target || pointer;
+    let best = null, bestScore = Infinity, rev = false;
+    for (const t of traces) {
+      if (t === bot.path.trace) continue;
+      for (const end of [0, 1]) {
+        const [ex, ey] = end ? t.poly[t.poly.length - 1] : t.poly[0];
+        const hop = Math.hypot(ex - bot.x, ey - bot.y);
+        if (hop > (goal ? 420 : 150)) continue;
+        const [fx, fy] = end ? t.poly[0] : t.poly[t.poly.length - 1];
+        const off = fx < 8 || fy < 8 || fx > w - 8 || fy > h - 8 ? 400 : 0;
+        const score = goal ? hop * 0.4 + Math.hypot(fx - goal[0], fy - goal[1]) : hop + Math.random() * 80;
+        if (score + off < bestScore) { bestScore = score + off; best = t; rev = !!end; }
+      }
+    }
+    if (bot.target && Math.hypot(bot.target[0] - bot.x, bot.target[1] - bot.y) < GRID * 2) bot.target = null;
+    if (!best) { botReset(); return; }
+    const poly = rev ? best.poly.slice().reverse() : best.poly;
+    // drive off the line to the next trace, then follow it
+    bot.path = mkPath([[bot.x, bot.y], poly[0]], null);
+    bot.path.then = mkPath(poly, best);
+    bot.d = 0; bot.onLine = false;
+  }
+  function botStep(dt) {
+    if (!bot) return;
+    bot.d += BOT_SPEED * (bot.onLine ? 1 : 0.7) * dt;
+    if (bot.d >= bot.path.length) {
+      const [ex, ey] = bot.path.poly[bot.path.poly.length - 1];
+      bot.x = ex; bot.y = ey;
+      if (bot.path.then) { bot.path = bot.path.then; bot.d = 0; bot.onLine = true; }
+      else botNext();
+      return;
+    }
+    const [x, y] = pointAt(bot.path, bot.d);
+    const [ax, ay] = pointAt(bot.path, Math.min(bot.path.length, bot.d + 10));
+    if (ax !== x || ay !== y) {
+      let da = Math.atan2(ay - y, ax - x) - bot.a;
+      da = Math.atan2(Math.sin(da), Math.cos(da));
+      bot.a += da * Math.min(1, BOT_TURN * dt);
+    }
+    bot.x = x; bot.y = y;
+    bot.blink += dt;
+  }
+  function drawBot() {
+    if (!bot) return;
+    const near = pointer && Math.hypot(pointer[0] - bot.x, pointer[1] - bot.y) < 140;
+    // the stretch of trace it has already followed stays lit for a moment
+    if (bot.onLine && bot.path.trace) {
+      ctx.globalAlpha = 0.55; ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.75;
+      ctx.beginPath(); ctx.moveTo(bot.path.poly[0][0], bot.path.poly[0][1]);
+      let d = bot.d;
+      for (let i = 0; i < bot.path.segLen.length && d > 0; i++) {
+        const k = Math.min(1, d / bot.path.segLen[i]), a = bot.path.poly[i], b = bot.path.poly[i + 1];
+        ctx.lineTo(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); d -= bot.path.segLen[i];
+      }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    }
+    ctx.save();
+    ctx.translate(bot.x, bot.y); ctx.rotate(bot.a); ctx.scale(1.4, 1.4);
+    // wheels
+    ctx.fillStyle = colors.body; ctx.strokeStyle = colors.label; ctx.lineWidth = 1;
+    for (const sy of [-11, 7]) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-9, sy, 12, 4, 1.5) : ctx.rect(-9, sy, 12, 4); ctx.fill(); ctx.stroke(); }
+    // chassis: a small PCB
+    ctx.fillStyle = colors.bg; ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-12, -8, 24, 16, 4) : ctx.rect(-12, -8, 24, 16); ctx.fill(); ctx.stroke();
+    // MCU on the chassis
+    ctx.strokeStyle = colors.label; ctx.lineWidth = 1; ctx.strokeRect(-7.5, -3.5, 7, 7);
+    // IR sensor bar at the nose: lit while it is on the line
+    ctx.fillStyle = colors.hot; ctx.fillRect(10, -7, 3, 14);
+    for (const sy of [-4.5, 0, 4.5]) {
+      ctx.beginPath(); ctx.arc(15.5, sy, 1.6, 0, Math.PI * 2);
+      ctx.fillStyle = bot.onLine && (sy === 0 || Math.sin(bot.blink * 9 + sy) > 0.2) ? colors.signal : colors.label;
+      ctx.fill();
+    }
+    // status LED: green on the line, amber while hunting, quick blink when the cursor is close
+    const on = near ? Math.sin(bot.blink * 18) > 0 : Math.sin(bot.blink * 4) > -0.6;
+    ctx.beginPath(); ctx.arc(5, 0, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = on ? (bot.onLine ? colors.signal : colors.hot) : colors.label;
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = on ? 8 : 0; ctx.fill();
+    ctx.restore();
+    ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
+    ctx.fillStyle = colors.label;
+    ctx.fillText('BOT1', bot.x + 24, bot.y - 18);
+  }
+
   function paint(dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -278,6 +379,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     drawProbe(dt);
+    botStep(dt); drawBot();
     for (const p of pulses) {
       p.d += p.speed * dt;
       const color = p.signal ? colors.signal : colors.pulse;
@@ -344,7 +446,7 @@
   window.addEventListener('pointerdown', e => {
     // clicks on links, buttons and text fields belong to the page, not the board
     if (e.target.closest('a, button, input, textarea, select, dialog, [role="menu"]')) return;
-    if (!reduce.matches) burst(e.clientX, e.clientY);
+    if (!reduce.matches) { burst(e.clientX, e.clientY); if (bot) { bot.target = [e.clientX, e.clientY]; if (bot.onLine) botNext(); } }
   });
   document.addEventListener('mouseleave', () => { pointer = null; });
   document.addEventListener('visibilitychange', start);
