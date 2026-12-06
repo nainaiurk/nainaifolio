@@ -17,7 +17,7 @@ const portfolioData = {
     terminal: [
       { cmd: "whoami", out: "Nainaiu Rakhaine, embedded systems engineer" },
       { cmd: "cat focus", out: "PCB design · firmware · RTOS · on-device AI" },
-      { cmd: "cat research", out: "cardiovascular measurement, digital health · UNT" },
+      { cmd: "cat research", out: "cardiovascular measurement · digital health" },
       { cmd: "./probe --bus spi0 --decode" }
     ],
   },
