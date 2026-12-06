@@ -24,7 +24,7 @@ const portfolioData = {
   introduction: {
     title: "About",
     paragraphs: [
-      "I design PCBs, write firmware on bare metal and RTOS, and fit machine learning onto microcontrollers. I've built control electronics for an autonomous electric vehicle and an underwater robot, written PCB and PCBA design guides for JLCPCB, and contribute to Zephyr RTOS.",
+      "I design PCBs, write firmware on bare metal, FreeRTOS and Zephyr, and fit machine learning onto microcontrollers. I've built control electronics for an autonomous electric vehicle and an underwater robot, written PCB and PCBA design guides for JLCPCB, and contribute to Zephyr RTOS.",
       "My current PhD research at UNT is in digital health: wearable sensing and low-power on-device intelligence."
     ]
   },
@@ -146,10 +146,16 @@ const portfolioData = {
     }
   ],
   skills: {
+    "Frameworks & SDKs": [
+      { label: "ESP-IDF" },
+      { label: "nRF Connect SDK (NCS)" },
+      { label: "Arduino" }
+    ],
     "Embedded Development Tools": [
       { label: "PlatformIO", level: 0.85 },
       { label: "STM32CubeIDE", level: 0.8 },
-      { label: "Arduino IDE", level: 0.9 }
+      { label: "Arduino IDE", level: 0.9 },
+      { label: "OpenOCD" }
     ],
     "Microcontrollers & Microprocessors": [
       { label: "ESP32", level: 0.88 },
@@ -160,8 +166,8 @@ const portfolioData = {
       { label: "Jetson Nano", level: 0.75 }
     ],
     "RTOS & Embedded ML": [
-      { label: "Zephyr RTOS", level: 0.7 },
       { label: "FreeRTOS", level: 1.0 },
+      { label: "Zephyr RTOS", level: 0.7 },
       { label: "TensorFlow Lite", level: 0.8 }
     ],
     "IoT & Communication Protocols": [
