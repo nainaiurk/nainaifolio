@@ -35,7 +35,7 @@
   $('cvAcademic').href = h.academicCvUrl;
   $('cvTabular').href = h.tabularCvUrl;
   $('heroSocials').innerHTML = h.socials.map(s =>
-    `<a class="icon-btn" href="${s.url}" ${ext} aria-label="${s.platform}" title="${s.platform}">${icon(s.icon, 18)}</a>`).join('');
+    `<a class="social" href="${s.url}" ${ext}>${icon(s.icon, 16)}<span>${s.platform}</span>${icon('arrow-up-right', 14)}</a>`).join('');
 
   // Terminal: types a short session, then decodes a live SPI bus
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

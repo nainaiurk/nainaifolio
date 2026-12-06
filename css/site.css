@@ -238,7 +238,19 @@ main, .footer { position: relative; z-index: 1; }
   font-size: 17px; line-height: 1.6; color: var(--text-2);
 }
 .hero-actions { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.socials { display: flex; gap: 4px; margin-left: 8px; }
+.socials { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+.social {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 36px; padding: 0 12px 0 10px; border-radius: var(--r);
+  font-size: 14px; color: var(--text); text-decoration: none;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid var(--line-strong);
+  transition: border-color 150ms var(--ease), background-color 150ms var(--ease), color 150ms var(--ease);
+}
+.social .ic { color: var(--text-2); transition: color 150ms var(--ease); }
+.social .ic:last-child { color: var(--muted); margin-left: -2px; }
+.social:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--raised); }
+.social:hover .ic { color: var(--accent-text); }
 
 /* Serial monitor panel */
 .device {
@@ -551,7 +563,6 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .hero h1 { font-size: 44px; }
   .hero-lead { font-size: 21px; }
   .hero-sub { font-size: 16px; }
-  .socials { margin-left: 0; width: 100%; }
   .console { min-height: 0; font-size: 12px; padding: 16px; }
   .device-port { display: none; }
   .section { padding: 64px 0; }
