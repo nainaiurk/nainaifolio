@@ -3,9 +3,9 @@ const portfolioData = {
   hero: {
     name: "Nainaiu Rakhaine",
     role: "PhD student · University of North Texas",
-    tagline: "Embedded systems · Digital health",
-    headline: "Embedded systems for digital health, with AI that runs on the device",
-    summary: "I design the hardware, write the firmware and fit machine learning onto low-power microcontrollers for wearable sensing and biosignal acquisition, from schematic to working device.",
+    tagline: "Embedded systems · On-device AI",
+    headline: "Embedded hardware, firmware and on-device AI, from schematic to working device",
+    summary: "I design PCBs, write firmware and fit machine learning onto low-power microcontrollers. My work spans robotics, IoT, wearable sensing and digital health.",
     image: "assets/images/me.png",
     academicCvUrl: "https://drive.google.com/file/d/1ikAex_odO75MeP2dYGRD7N0IP76JqhAZ/view",
     tabularCvUrl: "https://drive.google.com/file/d/1SkMiEn_hiyiDJmSUfWdsd_bt1iRRneUO/view",
@@ -16,7 +16,7 @@ const portfolioData = {
     ],
     terminal: [
       { cmd: "whoami", out: "Nainaiu Rakhaine, PhD student at UNT" },
-      { cmd: "cat focus", out: "embedded systems · digital health · on-device AI" },
+      { cmd: "cat focus", out: "embedded systems · robotics · IoT · digital health" },
       { cmd: "./stream --sensor ecg --infer on-device" }
     ],
     stats: [
