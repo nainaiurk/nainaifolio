@@ -50,7 +50,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Health Embedded AI Lab, University of North Texas",
       organizationLink: "https://www.unt.edu/",
-      period: "Current",
+      period: "Aug 2026 - Present",
       location: "Denton, Texas",
       highlights: [
         "Embedded hardware and on-device AI for health and wearable sensing research."
@@ -72,7 +72,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Embedded Systems Lab, SUST",
       logo: "assets/images/sust_logo.png",
-      period: "Jul 2023 - Present",
+      period: "Jul 2023 - Jun 2026",
       location: "Sylhet, Bangladesh",
       supervisor: "Assoc. Prof. Dr. Md Rashedujjaman",
       professorLink: "https://www.sust.edu/departments/eee/faculty/mrased-eee@sust.edu",
@@ -85,7 +85,7 @@ const portfolioData = {
       role: "Research Assistant",
       organization: "Sustainable Energy & IoT Group, SUST",
       logo: "assets/images/sust_logo.png",
-      period: "Jun 2022 - Present",
+      period: "Jun 2022 - Jun 2026",
       location: "Sylhet, Bangladesh",
       supervisor: "Asst. Prof. Arif Ahammad",
       professorLink: "https://www.sust.edu/departments/eee/faculty/arif-eee@sust.edu",
@@ -110,9 +110,9 @@ const portfolioData = {
   ],
   education: [
     {
-      degree: "Ph.D. student",
+      degree: "Ph.D. in Computer Science and Engineering",
       institution: "University of North Texas",
-      duration: "Current",
+      duration: "Aug 2026 – Present",
       description: "Research in health-focused embedded systems and edge AI",
       institutionUrl: "https://www.unt.edu/",
       location: "Denton, Texas"
@@ -539,7 +539,7 @@ const portfolioData = {
     {
       title: "Singapore AUV Challenge",
       issuer: "International AUV Competition",
-      date: "2024",
+      date: "2025",
       highlights: "International Contest — represented Bangladesh among 25+ countries and 50+ teams.",
       tags: ["AUV", "International", "Bangladesh"],
       credentialUrl: "https://drive.google.com/file/d/1VffpiWSmewAvIgWV2Vii274kquTGDGDL/view?usp=sharing",
