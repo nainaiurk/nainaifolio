@@ -183,6 +183,7 @@ const portfolioData = {
       { label: "MATLAB", level: 0.75 }
     ],
     "PCB Design & CAD Tools": [
+      { label: "KiCad" },
       { label: "EasyEDA", level: 0.85 },
       { label: "Altium Designer", level: 0.75 },
       { label: "AutoCAD", level: 0.7 },
