@@ -595,10 +595,15 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .section-head-row, #awards .section-head { margin-bottom: 24px; }
 
   /* Focus cards */
-  .focus { margin-top: 32px; }
-  .focus-item { padding: 20px; }
-  .focus-item h3 { margin-top: 12px; font-size: 15px; }
-  .focus-item p { font-size: 14px; }
+  .focus { margin-top: 24px; }
+  .focus-item {
+    padding: 14px 16px; display: grid; grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: 12px; align-items: start;
+  }
+  .focus-icon { width: 28px; height: 28px; grid-row: span 2; }
+  .focus-icon .ic { width: 14px; height: 14px; }
+  .focus-item h3 { margin-top: 3px; font-size: 14px; line-height: 1.4; }
+  .focus-item p { margin-top: 2px; font-size: 13px; line-height: 1.5; }
 
   /* Timelines */
   .tl-item { padding: 16px 0; }
