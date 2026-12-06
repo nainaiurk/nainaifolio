@@ -19,7 +19,7 @@
     root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
     localStorage.setItem('theme', root.dataset.theme);
     $('themeToggle').innerHTML = icon(themeIcon(), 18);
-    document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'light' ? '#f6f7f5' : '#090b0a';
+    document.querySelector('meta[name="theme-color"]').content = root.dataset.theme === 'light' ? '#f6f7f5' : '#07110d';
     window.dispatchEvent(new Event('themechange'));
   });
 

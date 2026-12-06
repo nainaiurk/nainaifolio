@@ -1,27 +1,31 @@
 /* nainaiurk.dev
-   World: the electronics bench. Graphite with a faint solder-mask green,
-   copper as the one accent, a status-LED green for live things. */
+   World: a circuit board. Solder-mask green-black, copper traces, gold pads,
+   white silkscreen. Copper is the one accent in the chrome, LED green for live things. */
 
 :root,
 [data-theme='dark'] {
-  --bg: #090b0a;
-  --bg-deep: #070908;
-  --card: #0f1312;
-  --raised: #161b19;
-  --line: rgba(232, 240, 236, 0.08);
-  --line-strong: rgba(232, 240, 236, 0.14);
-  --text: #e8efeb;
-  --text-2: #a3ada8;
-  --muted: #7d8883;
+  /* board: solder-mask green-black; chrome stays near neutral */
+  --bg: #07110d;
+  --bg-deep: #050c09;
+  --card: #0c1612;
+  --raised: #132019;
+  --line: rgba(226, 240, 232, 0.08);
+  --line-strong: rgba(226, 240, 232, 0.14);
+  --text: #e6efe9;
+  --text-2: #a0b1a8;
+  --muted: #7a8b82;
   --accent: #e3894c;
   --accent-hover: #ec9a62;
   --accent-ink: #1b0e05;
   --accent-text: #e3894c;
   --signal: #4cc38a;
-  --trace: rgba(160, 200, 180, 0.09);
-  --trace-pad: rgba(160, 200, 180, 0.15);
-  --trace-body: rgba(160, 200, 180, 0.16);
-  --trace-label: rgba(160, 200, 180, 0.26);
+  /* PCB materials: copper traces, gold pads, white silkscreen */
+  --trace: rgba(200, 120, 66, 0.15);
+  --trace-hot: #f0a46e;
+  --trace-pad: rgba(214, 172, 86, 0.24);
+  --trace-body: rgba(232, 240, 236, 0.16);
+  --trace-label: rgba(232, 240, 236, 0.34);
+  --probe: rgba(232, 240, 236, 0.5);
   --shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
   --btn-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   color-scheme: dark;
@@ -42,10 +46,12 @@
   --accent-ink: #ffffff;
   --accent-text: #a8571d;
   --signal: #16a34a;
-  --trace: rgba(30, 60, 45, 0.08);
-  --trace-pad: rgba(30, 60, 45, 0.13);
-  --trace-body: rgba(30, 60, 45, 0.15);
-  --trace-label: rgba(30, 60, 45, 0.32);
+  --trace: rgba(176, 98, 44, 0.2);
+  --trace-hot: #c06524;
+  --trace-pad: rgba(168, 128, 40, 0.32);
+  --trace-body: rgba(17, 22, 19, 0.18);
+  --trace-label: rgba(17, 22, 19, 0.38);
+  --probe: rgba(17, 22, 19, 0.45);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
   --btn-highlight: none;
   color-scheme: light;

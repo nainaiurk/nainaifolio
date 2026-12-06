@@ -72,7 +72,7 @@ const portfolioData = {
       organization: "JLCPCB",
       organizationLink: "https://jlcpcb.com",
       logo: "assets/images/jlcpcb_logo.png",
-      period: "Sep 2025 - Present",
+      period: "Sep 2025 - Jul 2026",
       location: "Remote",
       highlights: [
         "Author detailed design guides spanning advanced PCB layout, PCBA, and SMT workflows.",

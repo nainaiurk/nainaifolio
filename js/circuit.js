@@ -23,7 +23,7 @@
   function readColors() {
     const s = getComputedStyle(document.documentElement);
     const v = n => s.getPropertyValue(n).trim();
-    colors = { trace: v('--trace'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), pulse: v('--accent'), signal: v('--signal') };
+    colors = { trace: v('--trace'), hot: v('--trace-hot'), pad: v('--trace-pad'), body: v('--trace-body'), label: v('--trace-label'), probe: v('--probe'), pulse: v('--trace-hot'), signal: v('--signal') };
   }
 
   // ---------- footprints ----------
@@ -78,7 +78,8 @@
       const l = Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
       segLen.push(l); length += l;
     }
-    return { poly, segLen, length, glow: 0 };
+    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+    return { poly, segLen, length, glow: 0, heat: 0, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
   }
 
   function layout() {
@@ -95,7 +96,7 @@
     const kinds = ['qfp', 'qfp', 'soic', 'soic', 'header', 'passive', 'passive', 'passive', 'xtal'];
     for (let tries = 0; parts.length < nParts && tries < nParts * 30; tries++) {
       const p = makePart(pick(kinds));
-      if (p) parts.push(p);
+      if (p) { p.box = [p.x0 * GRID - GRID, p.y0 * GRID - GRID, (p.x0 + p.pw + 1) * GRID, (p.y0 + p.ph + 1) * GRID]; p.heat = 0; parts.push(p); }
     }
     // fan traces out of the pins
     for (const p of parts) {
@@ -104,7 +105,7 @@
         if (Math.random() > chance) continue;
         used.delete(key(pin.x, pin.y));
         const t = route(pin.x, pin.y, DIR_INDEX[pin.d.join(',')], 3);
-        if (t) { t.fromPart = true; traces.push(t); }
+        if (t) { t.fromPart = true; t.part = p; traces.push(t); }
         else used.add(key(pin.x, pin.y));
       }
     }
@@ -184,7 +185,7 @@
     return t.poly[t.poly.length - 1];
   }
 
-  function spawn(trace) {
+  function spawn(trace, bright) {
     let t = trace;
     if (!t) {
       // most signals leave a chip
@@ -192,7 +193,7 @@
       t = (fromParts.length && Math.random() < 0.7) ? pick(fromParts) : pick(traces);
     }
     if (!t) return;
-    pulses.push({ t, d: 0, speed: rand(90, 200), tail: rand(36, 72), signal: Math.random() < 0.2 });
+    pulses.push({ t, d: 0, speed: bright ? rand(220, 320) : rand(90, 200), tail: rand(36, 72), signal: bright ? Math.random() < 0.35 : Math.random() < 0.2 });
   }
 
   function nearestTrace(x, y) {
@@ -204,12 +205,69 @@
     return best;
   }
 
+  // ---------- probe: the cursor as a CAD crosshair that energises nearby copper ----------
+  const R = 170;
+  let probe = null; // smoothed, grid-snapped position
+  const boxDist = (b, x, y) => Math.hypot(Math.max(b[0] - x, 0, x - b[2]), Math.max(b[1] - y, 0, y - b[3]));
+
+  function drawProbe(dt) {
+    const k = 1 - Math.pow(0.0001, dt || 0.016);
+    for (const t of traces) {
+      const target = pointer ? Math.max(0, 1 - boxDist(t.box, pointer[0], pointer[1]) / R) : 0;
+      t.heat += (target - t.heat) * k;
+      if (t.heat < 0.02) continue;
+      ctx.globalAlpha = t.heat * 0.75;
+      ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.25 + t.heat * 0.5;
+      ctx.beginPath(); ctx.moveTo(t.poly[0][0], t.poly[0][1]);
+      for (let i = 1; i < t.poly.length; i++) ctx.lineTo(t.poly[i][0], t.poly[i][1]);
+      ctx.stroke();
+    }
+    for (const p of parts) {
+      const inside = pointer && pointer[0] > p.box[0] && pointer[0] < p.box[2] && pointer[1] > p.box[1] && pointer[1] < p.box[3];
+      p.heat += ((inside ? 1 : 0) - p.heat) * k;
+      if (p.heat < 0.02) continue;
+      const x = p.x0 * GRID, y = p.y0 * GRID;
+      ctx.globalAlpha = p.heat;
+      ctx.strokeStyle = colors.hot; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x + 4.5, y + 4.5, p.pw * GRID - 9, p.ph * GRID - 9);
+      ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
+      ctx.fillStyle = colors.hot;
+      const lx = p.type === 'header' ? x + p.pw * GRID + 6 : x + 2, ly = p.type === 'header' ? y + 10 : y - 10;
+      ctx.fillText(p.ref, lx, ly);
+    }
+    ctx.globalAlpha = 1;
+    if (!pointer) { probe = null; return; }
+    const sx = Math.round(pointer[0] / GRID) * GRID, sy = Math.round(pointer[1] / GRID) * GRID;
+    if (!probe) probe = [sx, sy];
+    const kk = 1 - Math.pow(0.000001, dt || 0.016);
+    probe[0] += (sx - probe[0]) * kk; probe[1] += (sy - probe[1]) * kk;
+    const [px, py] = probe;
+    ctx.strokeStyle = colors.probe; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px - 10, py + 0.5); ctx.lineTo(px - 3, py + 0.5); ctx.moveTo(px + 3, py + 0.5); ctx.lineTo(px + 10, py + 0.5);
+    ctx.moveTo(px + 0.5, py - 10); ctx.lineTo(px + 0.5, py - 3); ctx.moveTo(px + 0.5, py + 3); ctx.lineTo(px + 0.5, py + 10);
+    ctx.stroke();
+    ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
+    ctx.fillStyle = colors.probe;
+    const mm = v => (v / GRID * 1.27).toFixed(2); // 24px grid = 50 mil pitch
+    ctx.fillText(`x ${mm(sx)}  y ${mm(sy)} mm`, px + 14, py + 18);
+  }
+
+  function burst(x, y) {
+    let best = null, bd = 260;
+    for (const p of parts) { const d = boxDist(p.box, x, y); if (d < bd) { bd = d; best = p; } }
+    const list = best ? traces.filter(t => t.part === best) : traces.filter(t => boxDist(t.box, x, y) < 140);
+    list.forEach((t, i) => setTimeout(() => spawn(t, true), i * 18));
+    if (best) best.heat = 1;
+  }
+
   function paint(dt) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (staticLayer) ctx.drawImage(staticLayer, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineCap = 'round';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    drawProbe(dt);
     for (const p of pulses) {
       p.d += p.speed * dt;
       const color = p.signal ? colors.signal : colors.pulse;
@@ -268,7 +326,16 @@
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => { layout(); start(); }, 150);
   });
-  window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pointer = [e.clientX, e.clientY]; }, { passive: true });
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    pointer = [e.clientX, e.clientY];
+    if (reduce.matches) paint(0.2);
+  }, { passive: true });
+  window.addEventListener('pointerdown', e => {
+    // clicks on links, buttons and text fields belong to the page, not the board
+    if (e.target.closest('a, button, input, textarea, select, dialog, [role="menu"]')) return;
+    if (!reduce.matches) burst(e.clientX, e.clientY);
+  });
   document.addEventListener('mouseleave', () => { pointer = null; });
   document.addEventListener('visibilitychange', start);
   reduce.addEventListener('change', start);
