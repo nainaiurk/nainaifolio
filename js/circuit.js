@@ -18,8 +18,6 @@
   let traces = [], parts = [], pulses = [];
   let colors = {};
   let raf = 0, last = 0, pointer = null, lastSpawn = 0;
-  let used = new Set();
-  const key = (x, y) => x + ',' + y;
   const rand = (a, b) => a + Math.random() * (b - a);
   const randInt = (a, b) => Math.floor(rand(a, b + 1));
   const pick = arr => arr[randInt(0, arr.length - 1)];
@@ -32,58 +30,219 @@
 
   // ---------- footprints ----------
   const counters = { U: 0, J: 0, R: 0, C: 0, Y: 0 };
-  function makePart(type) {
+  let occ = null, OW = 0, OH = 0; // routing grid: 1 = copper or component keep-out
+  const idx = (x, y) => (y + 2) * OW + (x + 2);
+  const inGrid = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows;
+  const isOcc = (x, y) => !inGrid(x, y) || occ[idx(x, y)] === 1;
+  const setOcc = (x, y) => { if (inGrid(x, y)) occ[idx(x, y)] = 1; };
+
+  function makePart(type, x0, y0, opt = {}) {
     let pw, ph, ref;
-    if (type === 'qfp') { pw = ph = randInt(4, 6); ref = 'U' + (++counters.U); }
+    if (type === 'qfp') { pw = ph = opt.size || randInt(4, 6); ref = 'U' + (++counters.U); }
     else if (type === 'soic') { pw = randInt(3, 5); ph = 2; ref = 'U' + (++counters.U); }
-    else if (type === 'header') { pw = 1; ph = randInt(4, 8); ref = 'J' + (++counters.J); }
+    else if (type === 'header') { pw = 1; ph = randInt(4, 7); ref = 'J' + (++counters.J); }
     else if (type === 'xtal') { pw = 2; ph = 1; ref = 'Y' + (++counters.Y); }
-    else { pw = 2; ph = 1; ref = (Math.random() < 0.5 ? 'R' : 'C') + randInt(1, 48); }
-    const x0 = randInt(1, Math.max(1, cols - pw - 2)), y0 = randInt(1, Math.max(1, rows - ph - 2));
-    for (let x = x0 - 2; x < x0 + pw + 2; x++) for (let y = y0 - 2; y < y0 + ph + 2; y++) if (used.has(key(x, y))) return null;
-    for (let x = x0 - 1; x < x0 + pw + 1; x++) for (let y = y0 - 1; y < y0 + ph + 1; y++) used.add(key(x, y));
+    else { pw = 2; ph = 1; const k = opt.cap || Math.random() < 0.5 ? 'C' : 'R'; ref = k + (++counters[k]); }
+    if (opt.vertical && (type === 'passive' || type === 'xtal')) { pw = 1; ph = 2; }
+    if (x0 < 1 || y0 < 1 || x0 + pw > cols - 1 || y0 + ph > rows - 1) return null;
+    const m = type === 'passive' ? 1 : 2;
+    for (let x = x0 - m; x < x0 + pw + m; x++) for (let y = y0 - m; y < y0 + ph + m; y++) if (isOcc(x, y) && inGrid(x, y)) return null;
+    for (let x = x0; x < x0 + pw; x++) for (let y = y0; y < y0 + ph; y++) setOcc(x, y);
     const pins = [];
+    const pin = (x, y, d, px, py) => pins.push({ x, y, d, px: px ?? x * GRID + GRID / 2 - d[0] * 6, py: py ?? y * GRID + GRID / 2 - d[1] * 6, net: false });
     if (type === 'qfp') {
-      for (let i = 0; i < pw; i++) { pins.push({ x: x0 + i, y: y0 - 1, d: [0, -1] }); pins.push({ x: x0 + i, y: y0 + ph, d: [0, 1] }); }
-      for (let j = 0; j < ph; j++) { pins.push({ x: x0 - 1, y: y0 + j, d: [-1, 0] }); pins.push({ x: x0 + pw, y: y0 + j, d: [1, 0] }); }
+      for (let i = 0; i < pw; i++) { pin(x0 + i, y0 - 1, [0, -1]); pin(x0 + i, y0 + ph, [0, 1]); }
+      for (let j = 0; j < ph; j++) { pin(x0 - 1, y0 + j, [-1, 0]); pin(x0 + pw, y0 + j, [1, 0]); }
     } else if (type === 'soic') {
-      for (let i = 0; i < pw; i++) { pins.push({ x: x0 + i, y: y0 - 1, d: [0, -1] }); pins.push({ x: x0 + i, y: y0 + ph, d: [0, 1] }); }
+      for (let i = 0; i < pw; i++) { pin(x0 + i, y0 - 1, [0, -1]); pin(x0 + i, y0 + ph, [0, 1]); }
     } else if (type === 'header') {
-      for (let j = 0; j < ph; j++) pins.push({ x: x0 + (Math.random() < 0.5 ? -1 : 1), y: y0 + j, d: [Math.random() < 0.5 ? -1 : 1, 0], round: true, onBody: true, bx: x0, by: y0 + j });
+      const s = opt.side || 1;
+      for (let j = 0; j < ph; j++) pin(x0 + s, y0 + j, [s, 0], x0 * GRID + GRID / 2, (y0 + j) * GRID + GRID / 2);
+    } else if (pw === 1) {
+      pin(x0, y0 - 1, [0, -1], x0 * GRID + GRID / 2, y0 * GRID + 2); pin(x0, y0 + 2, [0, 1], x0 * GRID + GRID / 2, (y0 + 2) * GRID - 2);
     } else {
-      pins.push({ x: x0 - 1, y: y0, d: [-1, 0] }); pins.push({ x: x0 + pw, y: y0, d: [1, 0] });
+      pin(x0 - 1, y0, [-1, 0], x0 * GRID + 2, y0 * GRID + GRID / 2); pin(x0 + pw, y0, [1, 0], (x0 + pw) * GRID - 2, y0 * GRID + GRID / 2);
     }
-    return { type, x0, y0, pw, ph, ref, pins };
+    pins.forEach(p => setOcc(p.x, p.y));
+    const part = { type, x0, y0, pw, ph, ref, pins, heat: 0 };
+    part.box = [x0 * GRID - GRID, y0 * GRID - GRID - 12, (x0 + pw + 1) * GRID, (y0 + ph + 1) * GRID];
+    parts.push(part);
+    return part;
   }
 
-  // ---------- routing ----------
-  function route(x, y, dir, minCells) {
-    if (used.has(key(x, y))) return null;
-    const pts = [[x, y]], cells = [key(x, y)];
-    const segments = randInt(2, 5);
-    for (let s = 0; s < segments; s++) {
-      const len = randInt(2, 9);
-      let ok = 0;
-      for (let i = 0; i < len; i++) {
-        const nx = x + DIRS[dir][0], ny = y + DIRS[dir][1];
-        if (nx < -1 || ny < -1 || nx > cols + 1 || ny > rows + 1 || used.has(key(nx, ny))) break;
-        x = nx; y = ny; cells.push(key(x, y)); ok++;
+  // ---------- routing: A* on the grid, straight runs and 45 degree turns, no crossings ----------
+  let stamp = 0, seen = null, gcost = null, from = null;
+  function astar(a, b, limit) {
+    const S = OW * OH * 8;
+    if (!seen || seen.length !== S) { seen = new Uint32Array(S); gcost = new Float32Array(S); from = new Int32Array(S); }
+    stamp++;
+    const [minX, minY, maxX, maxY] = limit;
+    const startDir = DIRS.findIndex(d => d[0] === a.d[0] && d[1] === a.d[1]);
+    const goalIn = [-b.d[0], -b.d[1]];
+    const heap = [];
+    const push = (f, s) => { heap.push([f, s]); let i = heap.length - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === i) break; [heap[m], heap[i]] = [heap[i], heap[m]]; i = m; } } return top; };
+    const hfn = (x, y) => { const dx = Math.abs(x - b.x), dy = Math.abs(y - b.y); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+    const s0 = idx(a.x, a.y) * 8 + startDir;
+    seen[s0] = stamp; gcost[s0] = 0; from[s0] = -1;
+    push(hfn(a.x, a.y), s0);
+    let n = 0;
+    while (heap.length && n++ < 5000) {
+      const [, s] = pop();
+      const cell = (s / 8) | 0, dir = s % 8;
+      const cx = (cell % OW) - 2, cy = ((cell / OW) | 0) - 2;
+      if (cx === b.x && cy === b.y) {
+        const path = [];
+        for (let k = s; k !== -1; k = from[k]) { const c = (k / 8) | 0; path.push([(c % OW) - 2, ((c / OW) | 0) - 2]); }
+        return path.reverse();
       }
-      if (!ok) break;
-      pts.push([x, y]);
-      dir = (dir + (Math.random() < 0.5 ? 1 : 7)) % 8; // 45 degree bends
+      for (let nd = 0; nd < 8; nd++) {
+        const turn = Math.min((nd - dir + 8) % 8, (dir - nd + 8) % 8);
+        if (turn > 2) continue; // no turns sharper than 90 degrees
+        const [dx, dy] = DIRS[nd], nx = cx + dx, ny = cy + dy;
+        if (nx < minX || ny < minY || nx > maxX || ny > maxY) continue;
+        const goal = nx === b.x && ny === b.y;
+        if (goal) { if (dx * goalIn[0] + dy * goalIn[1] <= 0) continue; }
+        else if (isOcc(nx, ny)) continue;
+        if (dx && dy && isOcc(cx + dx, cy) && isOcc(cx, cy + dy)) continue; // would cut across a diagonal trace
+        const g = gcost[s] + (dx && dy ? 1.414 : 1) + (turn === 1 ? 0.6 : turn === 2 ? 3 : 0);
+        const ns = idx(nx, ny) * 8 + nd;
+        if (seen[ns] === stamp && gcost[ns] <= g) continue;
+        seen[ns] = stamp; gcost[ns] = g; from[ns] = s;
+        push(g + hfn(nx, ny), ns);
+      }
     }
-    if (pts.length < 2 || cells.length < minCells) return null;
-    cells.forEach(c => used.add(c));
-    const poly = pts.map(([px, py]) => [px * GRID + GRID / 2, py * GRID + GRID / 2]);
+    return null;
+  }
+
+  // grid cells -> a polyline with only its corners, 90 degree corners chamfered to two 45s
+  function toTrace(cells, startPin, endPin, via) {
+    let pts = cells.map(([x, y]) => [x * GRID + GRID / 2, y * GRID + GRID / 2]);
+    const corners = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      const d1 = [Math.sign(b[0] - a[0]), Math.sign(b[1] - a[1])], d2 = [Math.sign(c[0] - b[0]), Math.sign(c[1] - b[1])];
+      if (d1[0] === d2[0] && d1[1] === d2[1]) continue;
+      if (d1[0] * d2[0] + d1[1] * d2[1] === 0 && !(d1[0] && d1[1])) {
+        const k = GRID * 0.45;
+        corners.push([b[0] - d1[0] * k, b[1] - d1[1] * k], [b[0] + d2[0] * k, b[1] + d2[1] * k]);
+      } else corners.push(b);
+    }
+    corners.push(pts[pts.length - 1]);
+    if (startPin) corners.unshift([startPin.px, startPin.py]);
+    if (endPin) corners.push([endPin.px, endPin.py]);
+    pts = corners;
     const segLen = [];
     let length = 0;
-    for (let i = 1; i < poly.length; i++) {
-      const l = Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]);
-      segLen.push(l); length += l;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segLen.push(l); length += l; }
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return { poly: pts, segLen, length, glow: 0, heat: 0, via, fromPart: true, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+  }
+
+  function connect(pa, a, pb, b, margin = 6) {
+    if (a.net || b.net) return false;
+    const limit = [Math.max(0, Math.min(a.x, b.x) - margin), Math.max(0, Math.min(a.y, b.y) - margin), Math.min(cols - 1, Math.max(a.x, b.x) + margin), Math.min(rows - 1, Math.max(a.y, b.y) + margin)];
+    const path = astar(a, b, limit);
+    if (!path) return false;
+    path.forEach(([x, y]) => setOcc(x, y));
+    const t = toTrace(path, a, b, false);
+    t.part = pa; t.part2 = pb;
+    traces.push(t);
+    a.net = b.net = true;
+    return true;
+  }
+
+  // a pin that leaves the layer: short run out of the pad, maybe one 45, then a via
+  function stub(part, p) {
+    if (p.net) return;
+    const cells = [[p.x, p.y]];
+    let [x, y] = [p.x, p.y], [dx, dy] = p.d;
+    const run = randInt(1, 3);
+    for (let i = 0; i < run; i++) { if (isOcc(x + dx, y + dy)) break; x += dx; y += dy; cells.push([x, y]); }
+    if (Math.random() < 0.5 && cells.length > 1) {
+      const turn = Math.random() < 0.5 ? 1 : 7, nd = DIRS[(DIRS.findIndex(d => d[0] === dx && d[1] === dy) + turn) % 8];
+      for (let i = 0; i < randInt(1, 2); i++) { if (isOcc(x + nd[0], y + nd[1])) break; x += nd[0]; y += nd[1]; cells.push([x, y]); }
     }
-    const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
-    return { poly, segLen, length, glow: 0, heat: 0, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+    if (cells.length < 2) return;
+    cells.forEach(([cx, cy]) => setOcc(cx, cy));
+    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) setOcc(x + ox, y + oy); // via annulus keep-out
+    const t = toTrace(cells, p, null, true);
+    t.part = part;
+    traces.push(t);
+    p.net = true;
+  }
+
+  const facing = (part, side) => part.pins.filter(p => p.d[0] === side[0] && p.d[1] === side[1] && !p.net);
+  const along = side => side[0] ? (p => p.y) : (p => p.x);
+  function bus(pa, pb, maxN = 6) {
+    // pins of pa on the side facing pb, matched in order to pins of pb facing back
+    const ca = [(pa.x0 + pa.pw / 2), (pa.y0 + pa.ph / 2)], cb = [(pb.x0 + pb.pw / 2), (pb.y0 + pb.ph / 2)];
+    const dx = cb[0] - ca[0], dy = cb[1] - ca[1];
+    const sa = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy) || 1];
+    const sbOpts = pb.type === 'soic' ? [[0, dy > 0 ? -1 : 1]] : [[-sa[0], -sa[1]]];
+    let A = facing(pa, sa).sort((p, q) => along(sa)(p) - along(sa)(q));
+    let B = facing(pb, sbOpts[0]).sort((p, q) => along(sbOpts[0])(p) - along(sbOpts[0])(q));
+    if (!A.length || !B.length) return;
+    // keep the bus from crossing itself: order both rows the same way across the gap
+    const flip = (sa[0] && sbOpts[0][1]) ? (dy > 0) !== (dx > 0) : false;
+    if (flip) B.reverse();
+    const n = Math.min(A.length, B.length, maxN);
+    const offA = Math.floor((A.length - n) / 2), offB = Math.floor((B.length - n) / 2);
+    for (let i = 0; i < n; i++) connect(pa, A[offA + i], pb, B[offB + i], 8);
+  }
+  function nearestFree(part, x, y) {
+    let best = null, bd = Infinity;
+    for (const p of part.pins) { if (p.net) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }
+    return best;
+  }
+
+  // a small circuit: MCU, decoupling caps, crystal, a second chip and a connector
+  function cluster(cx, cy) {
+    let mcu = null;
+    for (let t = 0; t < 6 && !mcu; t++) mcu = makePart('qfp', cx + randInt(-2, 2), cy + randInt(-2, 2));
+    if (!mcu) return null;
+    const side = () => pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+    const near = (type, dmin, dmax, opt) => {
+      for (let t = 0; t < 14; t++) {
+        const [sx, sy] = side(), d = randInt(dmin, dmax);
+        const x = sx ? (sx > 0 ? mcu.x0 + mcu.pw + d : mcu.x0 - d - 2) : mcu.x0 + randInt(-1, mcu.pw);
+        const y = sy ? (sy > 0 ? mcu.y0 + mcu.ph + d : mcu.y0 - d - 2) : mcu.y0 + randInt(-1, mcu.ph);
+        const p = makePart(type, x, y, { ...opt, vertical: sx !== 0 && Math.random() < 0.5 });
+        if (p) return p;
+      }
+      return null;
+    };
+    const chips = [];
+    for (let k = randInt(1, 2); k > 0; k--) { const c = near('soic', 4, 7); if (c) chips.push(c); }
+    const xtal = near('xtal', 2, 3);
+    const caps = [];
+    for (let k = randInt(2, 4); k > 0; k--) { const c = near('passive', 2, 3, { cap: true }); if (c) caps.push(c); }
+    const res = [];
+    for (let k = randInt(1, 3); k > 0; k--) { const r = near('passive', 3, 6); if (r) res.push(r); }
+    let header = null;
+    if (w > 700 && Math.random() < 0.8) {
+      const left = (mcu.x0 + mcu.pw / 2) < cols / 2;
+      const hx = left ? Math.max(1, mcu.x0 - randInt(7, 11)) : Math.min(cols - 2, mcu.x0 + mcu.pw + randInt(6, 10));
+      for (let t = 0; t < 6 && !header; t++) header = makePart('header', hx, mcu.y0 + randInt(-2, 1), { side: left ? 1 : -1 });
+    }
+    // nets
+    chips.forEach(c => bus(mcu, c));
+    if (header) { const n0 = traces.length; bus(mcu, header); if (traces[n0]) traces[n0].power = true; }
+    if (xtal) xtal.pins.forEach(p => { const m = nearestFree(mcu, p.x, p.y); if (m) connect(xtal, p, mcu, m, 4); });
+    caps.forEach(c => {
+      const [p, q] = c.pins.slice().sort((p1, p2) => Math.hypot(p1.x - mcu.x0, p1.y - mcu.y0) - Math.hypot(p2.x - mcu.x0, p2.y - mcu.y0));
+      const m = nearestFree(mcu, p.x, p.y); if (m) connect(c, p, mcu, m, 4);
+      stub(c, q);
+    });
+    res.forEach(r => {
+      const target = chips.length && Math.random() < 0.5 ? pick(chips) : mcu;
+      const m = nearestFree(target, r.pins[0].x, r.pins[0].y);
+      if (m) connect(r, r.pins[0], target, m, 5);
+      stub(r, r.pins[1]);
+    });
+    mcu.pins.forEach(p => { if (Math.random() < 0.8) stub(mcu, p); });
+    chips.forEach(c => c.pins.forEach(p => { if (Math.random() < 0.7) stub(c, p); }));
+    return { mcu, chips, header };
   }
 
   function layout() {
@@ -93,33 +252,30 @@
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
     cols = Math.ceil(w / GRID); rows = Math.ceil(H / GRID);
-    used = new Set(); traces = []; parts = []; pulses = [];
+    OW = cols + 4; OH = rows + 4; occ = new Uint8Array(OW * OH);
+    traces = []; parts = []; pulses = [];
     Object.keys(counters).forEach(k => { counters[k] = 0; });
 
-    const area = w * H;
-    const nParts = Math.max(4, Math.round(area / 110000));
-    const kinds = ['qfp', 'qfp', 'soic', 'soic', 'header', 'passive', 'passive', 'passive', 'xtal'];
-    for (let tries = 0; parts.length < nParts && tries < nParts * 30; tries++) {
-      const p = makePart(pick(kinds));
-      if (p) { p.box = [p.x0 * GRID - GRID, p.y0 * GRID - GRID, (p.x0 + p.pw + 1) * GRID, (p.y0 + p.ph + 1) * GRID]; p.heat = 0; parts.push(p); }
-    }
-    // fan traces out of the pins
-    for (const p of parts) {
-      for (const pin of p.pins) {
-        const chance = p.type === 'qfp' ? 0.55 : p.type === 'soic' ? 0.7 : 0.9;
-        if (Math.random() > chance) continue;
-        used.delete(key(pin.x, pin.y));
-        const t = route(pin.x, pin.y, DIR_INDEX[pin.d.join(',')], 3);
-        if (t) { t.fromPart = true; t.part = p; traces.push(t); }
-        else used.add(key(pin.x, pin.y));
+    // circuits on a jittered grid, so the board is evenly populated down the whole page
+    const stepX = Math.max(13, Math.round(cols / Math.max(1, Math.round(w / 420)))), stepY = 15;
+    const groups = [];
+    for (let gy = 4; gy < rows - 6; gy += stepY) {
+      for (let gx = Math.round(stepX / 2); gx < cols - 4; gx += stepX) {
+        const c = cluster(gx + randInt(-3, 3) - 2, gy + randInt(-3, 3));
+        if (c) groups.push(c);
       }
     }
-    // free traces between parts
-    const target = traces.length + Math.round(area / 16000);
-    for (let tries = 0; traces.length < target && tries < target * 10; tries++) {
-      const t = route(randInt(0, cols), randInt(0, rows), randInt(0, 3) * 2, 4);
-      if (t) traces.push(t);
-    }
+    // a few long buses tie neighbouring circuits together
+    groups.forEach((g, i) => {
+      const next = groups.find((o, j) => j > i && o.mcu.y0 > g.mcu.y0 + 6 && Math.abs(o.mcu.x0 - g.mcu.x0) < cols / 2);
+      if (!next) return;
+      const from = g.chips.length ? pick(g.chips) : g.mcu;
+      const A = facing(from, [0, 1]).slice(0, randInt(2, 3)), B = facing(next.mcu, [0, -1]).slice(0, A.length);
+      A.forEach((p, k) => { if (B[k]) connect(from, p, next.mcu, B[k], 10); });
+    });
+    // leftover pins on connectors go off-board through vias
+    parts.forEach(p => p.pins.forEach(q => { if (!q.net && p.type === 'header' && Math.random() < 0.7) stub(p, q); }));
+
     scrollY = lastScroll = window.scrollY;
     updateVisible();
     botReset();
@@ -152,8 +308,9 @@
     const inBand = b => b[3] > y0 && b[1] < y1;
     const traces = traceList.filter(t => inBand(t.box)), parts = partList.filter(p => inBand(p.box));
 
-    g.lineWidth = 1.25; g.strokeStyle = colors.trace;
+    g.strokeStyle = colors.trace;
     for (const t of traces) {
+      g.lineWidth = t.power ? 3 : 1.25;
       g.beginPath(); g.moveTo(t.poly[0][0], t.poly[0][1]);
       for (let i = 1; i < t.poly.length; i++) g.lineTo(t.poly[i][0], t.poly[i][1]);
       g.stroke();
@@ -161,8 +318,9 @@
     g.fillStyle = colors.pad;
     for (const t of traces) {
       const [ex, ey] = t.poly[t.poly.length - 1];
-      g.beginPath(); g.arc(ex, ey, 3.5, 0, Math.PI * 2); g.fill(); // via
-      if (!t.fromPart) { const [sx, sy] = t.poly[0]; g.fillRect(sx - 3, sy - 3, 6, 6); }
+      if (!t.via) continue;
+      g.beginPath(); g.arc(ex, ey, 4, 0, Math.PI * 2); g.fill(); // via
+      g.beginPath(); g.arc(ex, ey, 1.5, 0, Math.PI * 2); g.fillStyle = colors.bg; g.fill(); g.fillStyle = colors.pad; // drill
     }
 
     g.font = '500 10px "Geist Mono", ui-monospace, monospace';
@@ -176,6 +334,11 @@
           g.beginPath(); g.arc(x + GRID / 2, y + j * GRID + GRID / 2, j === 0 ? 4.5 : 4, 0, Math.PI * 2);
           j === 0 ? g.fillRect(x + GRID / 2 - 4.5, y + GRID / 2 - 4.5, 9, 9) : g.fill();
         }
+      } else if (p.pw === 1) { // vertical passive
+        g.fillStyle = colors.pad;
+        g.fillRect(x + 5, y - 4, GRID - 10, 12);
+        g.fillRect(x + 5, y + ph - 8, GRID - 10, 12);
+        g.strokeRect(x + 7.5, y + 10.5, GRID - 15, ph - 21);
       } else if (p.type === 'passive' || p.type === 'xtal') {
         g.fillStyle = colors.pad;
         g.fillRect(x - 4, y + 5, 12, GRID - 10);
@@ -194,8 +357,7 @@
         }
       }
       g.fillStyle = colors.label;
-      const lx = p.type === 'header' ? x + pw + 6 : x + 2, ly = p.type === 'header' ? y + 10 : y - 10;
-      g.fillText(p.ref, lx, ly);
+      p.pw === 1 ? g.fillText(p.ref, x + GRID + 4, y + ph / 2 + 3) : g.fillText(p.ref, x + 2, y - 8);
     }
     tiles.set(i, c);
     if (tiles.size > Math.ceil(h / TILE) + 2) tiles.delete(tiles.keys().next().value);
@@ -261,8 +423,7 @@
       ctx.strokeRect(x + 4.5, y + 4.5, p.pw * GRID - 9, p.ph * GRID - 9);
       ctx.font = '500 10px "Geist Mono", ui-monospace, monospace';
       ctx.fillStyle = colors.hot;
-      const lx = p.type === 'header' ? x + p.pw * GRID + 6 : x + 2, ly = p.type === 'header' ? y + 10 : y - 10;
-      ctx.fillText(p.ref, lx, ly);
+      ctx.fillText(p.ref, x + 2, y - 8);
     }
     ctx.globalAlpha = 1;
     if (!pointer) { probe = null; return; }
@@ -289,7 +450,7 @@
   function burst(x, y) {
     let best = null, bd = 260;
     for (const p of parts) { const d = boxDist(p.box, x, y); if (d < bd) { bd = d; best = p; } }
-    const list = best ? traces.filter(t => t.part === best) : traces.filter(t => boxDist(t.box, x, y) < 140);
+    const list = best ? traces.filter(t => t.part === best || t.part2 === best) : traces.filter(t => boxDist(t.box, x, y) < 140);
     list.forEach((t, i) => setTimeout(() => spawn(t, true), i * 18));
     if (best) best.heat = 1;
   }
