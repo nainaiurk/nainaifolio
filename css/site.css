@@ -358,7 +358,7 @@ main, .footer { position: relative; z-index: 1; }
 .focus-art + .focus-icon { display: none; }
 .focus-art + .focus-icon + h3 { margin-top: 12px; }
 .art { width: 100%; max-width: 240px; height: 140px; overflow: visible; }
-.art * { transform-box: fill-box; }
+.art-body, .art-eyes, .art-arm, .art-heart, .art-ring, .art-wave { transform-box: fill-box; }
 .art-line { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .art-strong { stroke: var(--accent); }
 .art-fill { fill: var(--raised); stroke: var(--line-strong); stroke-width: 1; }
@@ -399,6 +399,7 @@ main, .footer { position: relative; z-index: 1; }
   .art-wave { animation: art-scroll 2.4s linear infinite; }
   .art-ring { animation: art-ring 6s ease-in-out infinite; }
 }
+.focus:not(.art-on) .art * { animation-play-state: paused !important; }
 @keyframes art-wifi { 0%, 100% { opacity: 0.15; } 30%, 60% { opacity: 1; } }
 @keyframes art-dash { to { stroke-dashoffset: -68; } }
 @keyframes art-blink { 0% { fill: var(--signal); } 50% { fill: var(--muted); } }

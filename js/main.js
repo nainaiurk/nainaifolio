@@ -96,6 +96,8 @@
       { key: 'mosi', label: 'MOSI', y: 100 }
     ];
     const LABEL_W = 40, AMP = 14;
+    let gutter = '', shown = -1;
+    window.addEventListener('themechange', () => { gutter = ''; });
     const draw = () => {
       const sig = css.getPropertyValue('--signal').trim();
       const acc = css.getPropertyValue('--accent').trim();
@@ -133,11 +135,14 @@
         c2.stroke();
       }
       // channel labels over a solid gutter
-      c2.fillStyle = getComputedStyle(con).backgroundColor;
+      c2.fillStyle = gutter || (gutter = getComputedStyle(con).backgroundColor);
       c2.fillRect(0, 0, LABEL_W - 4, H);
       c2.fillStyle = muted;
       for (const l of lanes) c2.fillText(l.label, 0, l.y - AMP / 2);
-      readEl.innerHTML = `<span class="c-key">frames</span> ${spi.frames}  <span class="c-key">clk</span> 8 MHz  <span class="c-dim">decoded live</span>`;
+      if (spi.frames !== shown) { // touch the DOM only when the count changes
+        shown = spi.frames;
+        readEl.innerHTML = `<span class="c-key">frames</span> ${shown}  <span class="c-key">clk</span> 8 MHz  <span class="c-dim">decoded live</span>`;
+      }
     };
     size();
     if (reduce) { draw(); return; }
@@ -192,12 +197,15 @@
       <h3>${a.label}</h3>
       <p>${a.description}</p>
     </article>`).join('');
+  // the drawings only animate while the cards are on screen
+  const focusEl = $('focusList');
+  new IntersectionObserver(([e]) => focusEl.classList.toggle('art-on', e.isIntersecting)).observe(focusEl);
   // the watch reads a heart rate that drifts a little
   const bpm = document.querySelector('.art-bpm');
   if (bpm && !reduce) {
     let v = 72;
     setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || !focusEl.classList.contains('art-on')) return;
       v = Math.max(66, Math.min(78, v + Math.round(Math.random() * 4 - 2)));
       bpm.textContent = v;
     }, 1400);
