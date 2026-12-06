@@ -17,7 +17,7 @@ const portfolioData = {
     terminal: [
       { cmd: "whoami", out: "Nainaiu Rakhaine, embedded systems engineer" },
       { cmd: "cat focus", out: "PCB design · firmware · RTOS · on-device AI" },
-      { cmd: "cat research", out: "ECG · PPG · digital health" },
+      { cmd: "cat research", out: "wearable sensing · digital health" },
       { cmd: "./probe --bus spi0 --decode" }
     ],
   },
@@ -25,7 +25,7 @@ const portfolioData = {
     title: "About",
     paragraphs: [
       "I design PCBs, write firmware on bare metal, FreeRTOS and Zephyr, and fit machine learning onto microcontrollers. I've built control electronics for an autonomous electric vehicle and an underwater robot, written PCB and PCBA design guides for JLCPCB, and contribute to Zephyr RTOS.",
-      "I'm a PhD student in Computer Science and Engineering at the University of North Texas. My research is in digital health: ECG and PPG sensing with embedded hardware and on-device AI."
+      "I'm a PhD student in Computer Science and Engineering at the University of North Texas. My research is in digital health: wearable sensing devices built with embedded hardware and on-device AI."
     ]
   },
   expertiseAreas: [
@@ -54,7 +54,7 @@ const portfolioData = {
       period: "Aug 2026 - Present",
       location: "Denton, Texas",
       highlights: [
-        "Embedded hardware and software with on-device AI for ECG and PPG measurement in digital health research."
+        "Embedded hardware and software with on-device AI for wearable sensing devices in digital health research."
       ]
     },
     {
@@ -114,7 +114,7 @@ const portfolioData = {
       degree: "Ph.D. in Computer Science and Engineering",
       institution: "University of North Texas",
       duration: "Aug 2026 – Present",
-      description: "Embedded systems and AI for digital health, focused on ECG and PPG",
+      description: "Embedded systems and AI for digital health, focused on wearable sensing",
       institutionUrl: "https://www.unt.edu/",
       location: "Denton, Texas",
       logo: "assets/images/unt_logo.png"
@@ -131,9 +131,9 @@ const portfolioData = {
   ],
   openSource: [
     {
-      name: "MAX30003 ECG driver for Zephyr",
+      name: "MAX30003 biosensor driver for Zephyr",
       role: "Driver author · in review",
-      description: "Upstream Zephyr RTOS sensor driver for the MAX30003, a single-lead ECG analog front end, so Zephyr applications can read ECG data from it directly.",
+      description: "Upstream Zephyr RTOS sensor driver for the MAX30003, a low-power biopotential analog front end for wearables, so Zephyr applications can read it directly.",
       url: "https://github.com/zephyrproject-rtos/zephyr/pull/126489",
       linkLabel: "Pull request #126489"
     },
