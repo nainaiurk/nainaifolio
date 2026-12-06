@@ -27,7 +27,6 @@
   const h = d.hero;
   $('heroRole').textContent = h.role;
   $('heroHeadline').textContent = h.headline;
-  $('heroSummary').textContent = h.summary;
   $('heroName').textContent = h.name;
   $('heroHandle').textContent = 'nainaiurk@bench';
   $('heroLab').textContent = h.tagline;

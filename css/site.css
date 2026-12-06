@@ -442,6 +442,7 @@ main, .footer { position: relative; z-index: 1; }
 
 /* Awards */
 .awards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.award { min-width: 0; width: 100%; }
 .award {
   display: flex; gap: 16px; align-items: flex-start; text-align: left; cursor: pointer;
   padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
@@ -586,7 +587,61 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .tl-item { grid-template-columns: 1fr; gap: 8px; }
   .tl-when { padding-top: 0; }
   .tl-body > .ticks { margin-left: 0; }
-  .oss, .awards, .skills { grid-template-columns: 1fr; }
+  .oss, .awards, .skills { grid-template-columns: minmax(0, 1fr); }
+
+  /* Section heads */
+  .section-head h2 { font-size: 26px; }
+  .split { gap: 24px; }
+  .section-head-row, #awards .section-head { margin-bottom: 24px; }
+
+  /* Focus cards */
+  .focus { margin-top: 32px; }
+  .focus-item { padding: 20px; }
+  .focus-item h3 { margin-top: 12px; font-size: 15px; }
+  .focus-item p { font-size: 14px; }
+
+  /* Timelines */
+  .tl-item { padding: 16px 0; }
+  .tl-head { gap: 12px; }
+  .tl-logo { width: 36px; height: 36px; }
+  .tl-body h3 { font-size: 16px; }
+  .tl-org { font-size: 14px; }
+  .tl-meta { font-size: 13px; }
+  .ticks { margin-top: 12px; gap: 6px; }
+  .ticks li { font-size: 14px; line-height: 1.55; padding-left: 16px; }
+  .ticks li::before { top: 10px; left: 0; }
+
+  /* Open source */
+  .oss { gap: 12px; }
+  .oss-item { padding: 20px; gap: 10px; }
+  .oss-item h3 { font-size: 18px; }
+  .oss-item p { font-size: 14px; }
+
+  /* Publications */
+  .pub-title { font-size: 15px; }
+  .pub-authors, .pub-venue { font-size: 13px; }
+
+  /* Skills */
+  .skills { gap: 20px; }
+  .chips { margin-top: 8px; gap: 6px; }
+  .chips li { padding: 3px 8px; font-size: 13px; }
+
+  /* Awards */
+  .awards { gap: 8px; }
+  .award { padding: 12px; gap: 12px; }
+  .award-img { width: 56px; height: 56px; }
+  .award-title { font-size: 14px; }
+  .award-sub { font-size: 12px; -webkit-line-clamp: 3; }
+  .award-meta { white-space: normal; font-size: 11px; }
+
+  /* Contact */
+  .ct-label { font-size: 14px; }
+
+  /* Dialogs */
+  .modal { width: calc(100vw - 16px); max-height: calc(100vh - 32px); }
+  .modal-text { padding: 20px; gap: 10px; }
+  .modal-text h3 { font-size: 20px; }
+  .modal-text > p:not(.label):not(.modal-sub) { font-size: 14px; }
   .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .projects .project:first-child,
   .projects .project:last-child { grid-column: span 2; }
