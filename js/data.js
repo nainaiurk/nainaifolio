@@ -1,20 +1,38 @@
 // Portfolio Data
 const portfolioData = {
   hero: {
-    name: "NAINAIU RAKHAINE",
-    title: "B.Sc. in Electrical and Electronic Engineering",
-    tagline: "Welcome to Nainai's Portfolio",
+    name: "Nainaiu Rakhaine",
+    role: "PhD student · University of North Texas",
+    lab: "Health Embedded AI Lab · UNT",
+    headline: "Embedded hardware and firmware for wearable sensing and edge AI",
+    summary: "PhD student at the University of North Texas and research assistant in the Health Embedded AI Lab. I design PCBs, write firmware on Zephyr and FreeRTOS, and deploy TinyML on microcontrollers, from schematic to working device.",
     image: "assets/images/me.png",
     academicCvUrl: "https://drive.google.com/file/d/1ikAex_odO75MeP2dYGRD7N0IP76JqhAZ/view",
     tabularCvUrl: "https://drive.google.com/file/d/1SkMiEn_hiyiDJmSUfWdsd_bt1iRRneUO/view",
     socials: [
-      { platform: "Google Scholar", icon: "fa-graduation-cap", url: "https://scholar.google.com/citations?user=U_HtJbQAAAAJ&hl=en" },
-      { platform: "LinkedIn", icon: "fa-linkedin", url: "https://www.linkedin.com/in/nainaiu-rakhaine" },
-      { platform: "GitHub", icon: "fa-github", url: "https://github.com/nainaiurk" }
+      { platform: "GitHub", icon: "github", url: "https://github.com/nainaiurk" },
+      { platform: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/nainaiu-rakhaine" },
+      { platform: "Google Scholar", icon: "scholar", url: "https://scholar.google.com/citations?user=U_HtJbQAAAAJ&hl=en" }
+    ],
+    bootLog: [
+      "*** Booting Zephyr OS ***",
+      "role   PhD student, UNT",
+      "lab    Health Embedded AI Lab, RA",
+      "focus  wearables, biosignals, TinyML",
+      "mcu    STM32, ESP32, RP2040",
+      "rtos   Zephyr (contributor), FreeRTOS",
+      "pubs   7 conference, 1 journal",
+      "hw     10 projects, 20+ boards built"
+    ],
+    stats: [
+      { value: "8", label: "Publications" },
+      { value: "10", label: "Hardware projects" },
+      { value: "SAUVC", label: "Represented Bangladesh" },
+      { value: "200+", label: "Students trained in PCB design" }
     ]
   },
   introduction: {
-    title: "Hi, I'm Nainaiu Rakhaine,",
+    title: "About",
     paragraphs: [
       "I am an Electrical and Electronics Engineering graduate focused on embedded systems and electronics design. My work includes microcontroller-based systems, custom PCBA development, and applied projects in IoT and intelligent sensing.",
       "My research interests center on wearable and human-centered embedded systems, including wearable sensing, biosignal acquisition, and low-power embedded intelligence. I aim to contribute to research and development that bridges embedded hardware with real-world human applications."
@@ -22,31 +40,37 @@ const portfolioData = {
   },
   expertiseAreas: [
     {
-      icon: "fa-microchip",
+      icon: "cpu",
       label: "Embedded Systems & IoT",
       description: "Can design System on Chip(SoC) devices using compact PCB design. Integrate to low-power ESP32/STM32 platforms, IoT pipelines, and resilient data acquisition for ready autonomous systems.",
-      color: "#1A2B4C"
     },
     {
-      icon: "fa-robot",
+      icon: "bot",
       label: "Robotics Systems",
       description: "Integrated perception, control, and hardware stacks for Autonomous Ground Vehicle and AUV teams, delivering reliable robotics modules at scale.",
-      color: "#25385C"
     },
     {
-      icon: "fa-brain",
+      icon: "activity",
       label: "TinyML & Edge Intelligence",
       description: "Deploying TinyML frameworks for low powered embedded devices (Microcontrollers) optimizing edge inference for sustainable monitoring.",
-      color: "#3B4F73"
     },
     {
-      icon: "fa-pen-nib",
+      icon: "pen",
       label: "Publications & Technical Writing",
       description: "Authoring Q2 journal and IEEE conference papers while developing instructional PCB design content for academic and industry learners.",
-      color: "#51658C"
     }
   ],
   experience: [
+    {
+      role: "Research Assistant",
+      organization: "Health Embedded AI Lab, University of North Texas",
+      organizationLink: "https://www.unt.edu/",
+      period: "Current",
+      location: "Denton, Texas",
+      highlights: [
+        "Embedded hardware and on-device AI for health and wearable sensing research."
+      ]
+    },
     {
       role: "Electronics Engineer",
       organization: "JLCPCB",
@@ -99,14 +123,43 @@ const portfolioData = {
       ]
     }
   ],
-  education: {
-    degree: "B.Sc. Engineering in Electrical and Electronic Engineering",
-    institution: "Shahjalal University of Science and Technology, Sylhet",
-    duration: "2020 - 2025",
-    description: "Focused on Digital Electronics, Digital Signal Processing, VLSI, Embedded Systems, Robotics",
-    institutionUrl: "https://www.sust.edu/",
-    logo: "assets/images/sust_logo.png"
-  },
+  education: [
+    {
+      degree: "Ph.D. student",
+      institution: "University of North Texas",
+      duration: "Current",
+      description: "Research in health-focused embedded systems and edge AI",
+      institutionUrl: "https://www.unt.edu/",
+      location: "Denton, Texas"
+    },
+    {
+      degree: "B.Sc. Engineering in Electrical and Electronic Engineering",
+      institution: "Shahjalal University of Science and Technology",
+      duration: "2020 – 2025",
+      description: "Digital electronics, digital signal processing, VLSI, embedded systems, robotics",
+      institutionUrl: "https://www.sust.edu/",
+      location: "Sylhet, Bangladesh",
+      logo: "assets/images/sust_logo.png"
+    }
+  ],
+  openSource: [
+    {
+      name: "Zephyr RTOS",
+      role: "Contributor",
+      description: "Contributions to the Zephyr Project, the Linux Foundation real-time OS for connected, resource-constrained devices.",
+      url: "https://github.com/zephyrproject-rtos/zephyr/pulls?q=is%3Apr+author%3Anainaiurk",
+      linkLabel: "Pull requests"
+    },
+    {
+      name: "ESP32MultiWiFiProvision",
+      role: "Author",
+      description: "Arduino and PlatformIO library for multi-network Wi-Fi provisioning with a captive portal and connection priority logic.",
+      url: "https://github.com/nainaiurk/ESP32MultiWiFiProvision",
+      linkLabel: "Repository",
+      extraUrl: "https://registry.platformio.org/libraries/nainaiurk/ESP32MultiWiFiProvision",
+      extraLabel: "PlatformIO registry"
+    }
+  ],
   skills: {
     "Embedded Development Tools": [
       { label: "PlatformIO", level: 0.85 },
@@ -121,6 +174,7 @@ const portfolioData = {
       { label: "Jetson Nano", level: 0.75 }
     ],
     "RTOS & Embedded ML": [
+      { label: "Zephyr RTOS", level: 0.7 },
       { label: "FreeRTOS", level: 1.0 },
       { label: "TensorFlow Lite", level: 0.8 }
     ],
@@ -149,8 +203,7 @@ const portfolioData = {
     ],
     "Currently Learning": [
       { label: "FPGA", level: 0.4 },
-      { label: "Rust", level: 0.3 },
-      { label: "Zephyr RTOS", level: 0.25 }
+      { label: "Rust", level: 0.3 }
     ]
   },
   projects: [
@@ -566,6 +619,6 @@ const portfolioData = {
     whatsapp: "+8801859844456",
     wechat: "wxid_57x0nku7hbpn22",
     linkedin: "https://www.linkedin.com/in/nainaiu-rakhaine/",
-    location: "Sylhet, Bangladesh"
+    location: "Denton, Texas"
   }
 };
