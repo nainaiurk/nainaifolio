@@ -448,7 +448,13 @@
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   const spy = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+      if (!en.isIntersecting) return;
+      const id = en.target.id;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      // Keep the address bar on the section in view; replaceState adds no
+      // history entries and doesn't scroll. The top of the page has no hash.
+      const hash = id === 'top' ? '' : '#' + id;
+      if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach(s => spy.observe(s));
