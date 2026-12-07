@@ -167,6 +167,7 @@ main, .footer { position: relative; z-index: 1; }
   border-radius: 50%; background: var(--accent);
 }
 .nav-links { display: flex; gap: 4px; margin-left: auto; }
+.nav-links a, .brand { white-space: nowrap; }
 .nav-links a {
   position: relative;
   padding: 6px 12px; border-radius: var(--r-sm);
@@ -649,17 +650,8 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
 .js-reveal .project.in .project-img::before, .js-reveal .project.in .project-img::after { opacity: 0.9; transform: none; }
 
 /* Responsive */
-@media (max-width: 1080px) {
-  .nav-links { gap: 0; }
-  .nav-links a { padding: 6px 8px; }
-  .split { grid-template-columns: 1fr; gap: 32px; }
-  .split > .section-head { position: static; }
-  .portrait { max-width: 320px; }
-  .about { align-items: start; }
-  .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (max-width: 900px) {
+/* Nine nav links need about 1180px; below that they move into the menu. */
+@media (max-width: 1180px) {
   .icon-btn.menu-btn { display: inline-grid; }
   .nav-links {
     position: absolute; top: var(--nav-h); left: 0; right: 0;
@@ -672,6 +664,17 @@ a.ct-row:hover .ct-arrow { color: var(--text); }
   .nav-links a.active::after { display: none; }
   .nav.menu-open .nav-links { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
   .nav-links a { padding: 10px 12px; font-size: 16px; }
+}
+
+@media (max-width: 1080px) {
+  .split { grid-template-columns: 1fr; gap: 32px; }
+  .split > .section-head { position: static; }
+  .portrait { max-width: 320px; }
+  .about { align-items: start; }
+  .awards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; gap: 40px; }
   .hero { min-height: auto; gap: 48px; }
   .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
